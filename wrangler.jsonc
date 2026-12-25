@@ -3,8 +3,8 @@
 	"compatibility_date": "2026-12-17",
 	"workers_dev": true,
 	"routes": [
-		{ "pattern": "drcorner.site", "custom_domain": true },
-		{ "pattern": "www.drcorner.site", "custom_domain": true }
+		{ "pattern": "drcorner.site/*", "zone_name": "drcorner.site" },
+		{ "pattern": "www.drcorner.site/*", "zone_name": "drcorner.site" }
 	],
 	"assets": {
 		"directory": "."
