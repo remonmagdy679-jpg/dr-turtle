@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Dr. Turtle</title>
+<meta name="claude:search" content="Dr. Turtle, a cosmetics shop for resort guests on the Red Sea. A two-question finder suggests two products, with product pages, cart and WhatsApp orders in eight languages.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Skin, hair and dental care next to your resort reception on the Red Sea. Clear prices, honest advice, and no pressure.">
+<meta property="og:title" content="Dr. Turtle: We see you. Not your wallet."><meta property="og:image" content="https://remonmagdy679-jpg.github.io/dr-turtle/img/you.webp">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css">
+</head><body>
+<a class="vh" href="#shop">Shop</a>
+<header><div class="bar">
+<div><button class="ib" id="burger" data-a="menu"><svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><button class="ib" id="find" data-a="menu" data-v="find"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.500 16.500L21 21"/></svg></button></div>
+<a class="logo" href="#home">Dr. Turtle</a>
+<div><select id="lang" aria-label="Language"><option value="en">English</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="pl">Polski</option><option value="cs">Čeština</option><option value="nl">Nederlands</option><option value="uk">Українська</option><option value="ru">Русский</option></select><a class="ib big" href="#wishlist" data-l="wish"><svg class="ico" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4.300 4.300 0 0 1 8-2 4.300 4.300 0 0 1 8 2c0 6-8 11-8 11z"/></svg><span class="n" data-n="wish">0</span></a><button class="ib" data-a="cart" data-l="cart"><svg class="ico" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM8.500 8V6.500a3.500 3.500 0 0 1 7 0V8"/></svg><span class="n" data-n="cart">0</span></button></div>
+</div></header>
+<nav class="top" id="top" aria-label="Shop"></nav>
+<main id="main" tabindex="-1">
+<div id="home">
+  <section class="cover">
+    <div class="stage"><picture><source media="(max-width:760px),(max-aspect-ratio:11/10)" srcset="img/you-m.webp"><img src="img/you.webp" alt=""></picture><a class="tag t1" href="#cat-hair"><span data-w="salt"></span><small data-c="hair"></small></a><a class="tag t2" href="#cat-body"><span data-w="sunny"></span><small data-c="body"></small></a></div>
+    <div class="say"><h1 id="say"><span class="yes" data-w="yes1"></span> <span class="no" data-w="no1"></span></h1><p data-w="say"></p><div class="go"><a class="btn" href="#match" data-w="help"></a><a class="l" href="#shop" data-w="jl"></a></div></div>
+  </section>
+  <nav class="shelf" aria-label="Shop"><a href="#cat-face"><img src="img/shelf-face.webp" alt=""><span data-c="face"></span></a><a href="#cat-hair"><img src="img/shelf-hair.webp" alt=""><span data-c="hair"></span></a><a href="#cat-body"><img src="img/shelf-body.webp" alt=""><span data-c="body"></span></a><a href="#cat-teeth"><img src="img/shelf-teeth.webp" alt=""><span data-c="teeth"></span></a><a href="#cat-gifts"><img src="img/shelf-gifts.webp" alt=""><span data-c="gifts"></span></a></nav>
+  <section class="sec story" id="sec-story"></section>
+  <section class="sec askb" id="sec-ask"></section>
+  <section class="sec" id="sec-start"></section>
+  <section class="sec" id="sec-watch"></section>
+  <section class="mis" id="sec-mis"></section>
+</div>
+<div id="view" hidden></div>
+</main>
+<footer id="foot"></footer>
+<a class="fab" id="fab" target="_blank" rel="noopener"><svg class="ico f" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2zm0 18.200c-1.500 0-3-.4-4.200-1.200l-.3-.2-3 .8.8-2.900-.2-.3A8.200 8.200 0 1 1 12 20.200zm4.500-6.100c-.2-.1-1.500-.7-1.700-.8s-.4-.1-.6.1-.6.8-.8 1c-.1.200-.3.200-.5.100a6.700 6.700 0 0 1-3.300-2.900c-.3-.4.200-.4.700-1.300.1-.2 0-.3 0-.4l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.300c-.2.300-.9.900-.9 2.200s.9 2.500 1.100 2.700c.1.200 1.800 2.800 4.400 3.900 1.600.7 2.300.8 3.100.6.500-.1 1.500-.6 1.700-1.200s.2-1.100.2-1.200c-.1-.1-.3-.2-.5-.3z"/></svg></a>
+<dialog class="side left" id="menu"></dialog><dialog class="side" id="cart"></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="data.js"></script><script src="sell.js"></script><script src="lang.js"></script><script src="app.js"></script>
+</body></html>

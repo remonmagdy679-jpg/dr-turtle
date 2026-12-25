@@ -1,0 +1,226 @@
+{
+/* Only products with full texts are sold here; empty categories disappear with the samples */
+PRODUCTS.splice(0, PRODUCTS.length, ...PRODUCTS.filter(p => p.long));
+CATS.splice(0, CATS.length, ...CATS.filter(c => PRODUCTS.some(p => p.cats.includes(c.id))));
+for (const p of PRODUCTS) p.cats = p.cats.filter(x => CATS.some(c => c.id === x));
+const $ = s => document.querySelector(s), KEY = 'drturtle-shop2';
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const S = { cart: {}, wish: [], lang: LANGS.includes((navigator.language || '').slice(0, 2)) ? navigator.language.slice(0, 2) : 'en', cur: 'EUR', name: '', room: '', q: '', sort: 's0' };
+const load = o => { if (o) for (const k in S) if (k in o && typeof o[k] === typeof S[k]) S[k] = o[k]; };
+try { load(JSON.parse(localStorage.getItem(KEY))); } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const li = () => Math.max(0, LANGS.indexOf(S.lang)), tx = a => a[li()] || a[0], t = k => tx(T[k]), w = (k, o = {}) => tx(W[k]).replace(/{(\w)}/g, (_, x) => o[x]);
+const CI = { face: 'eva-hyaluronic-day-gel', hair: 'vatika-argan', body: 'eva-lotion-peach', teeth: 'miswak-original', gifts: 'cleopatra-24k-gold' };
+const money = (v, c = S.cur) => new Intl.NumberFormat(S.lang === 'en' ? 'en-GB' : S.lang, { style: 'currency', currency: c, currencyDisplay: 'narrowSymbol', minimumFractionDigits: c === 'EGP' || Number.isInteger(+(v * SHOP.rates[c]).toFixed(2)) ? 0 : 2, maximumFractionDigits: c === 'EGP' ? 0 : 2 }).format(v * SHOP.rates[c]);
+const sz = s => KINDS[s] ? KINDS[s][li()] : /uk|ru/.test(S.lang) ? s.replace(/ g$/, ' г').replace(/ ml$/, ' мл') : s;
+const cat = id => CATS.find(c => c.id === id), off = n => (SHOP.tiers.find(([q]) => n >= q) || [0, 0])[1];
+const icon = d => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const I = { heart: '<path d="M12 20S4 15 4 9a4.300 4.300 0 0 1 8-2 4.300 4.300 0 0 1 8 2c0 6-8 11-8 11z"/>', cart: '<path d="M3 4h2l2.500 11h10l2-8H6"/><circle cx="9" cy="19.500" r="1.500"/><circle cx="16" cy="19.500" r="1.500"/>', x: '<path d="M5 5l14 14M19 5L5 19"/>', ask: '<path d="M4 5h16v11H9l-5 4z"/>', eye: '<path d="M2 12s4-6.500 10-6.500S22 12 22 12s-4 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="2.800"/>', pin: '<path d="M12 21s7-6.300 7-11.500a7 7 0 0 0-14 0C5 14.700 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>', sun: '<circle cx="12" cy="12" r="4.500"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M19 5l-1.700 1.700M6.700 17.300L5 19"/>', bag: '<path d="M5 8h14l1 13H4zM8.500 8V6.500a3.500 3.500 0 0 1 7 0V8"/>', shop: '<path d="M4 10v10h16V10M3 10l2-6h14l2 6c0 3-4.500 3-4.500 0 0 3-4.500 3-4.500 0 0 3-4.500 3-4.500 0C7.500 13 3 13 3 10z"/>', home: '<path d="M4 11l8-7 8 7v9h-6v-6h-4v6H4z"/>', find: '<circle cx="11" cy="11" r="7"/><path d="M16.500 16.500L21 21"/>', l: '<path d="M15 5l-7 7 7 7"/>', r: '<path d="M9 5l7 7-7 7"/>' };
+const byId = id => PRODUCTS.find(p => p.id === id);
+const waIcon = $('#fab').innerHTML, wa = text => `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(text)}`;
+
+const visual = p => `<img src="${p.photos[0]}" alt="${esc(p.name)}" width="640" height="640" loading="lazy">`;
+const price = p => p.pick ? money(p.price) : p.sizes ? `${money(Math.min(...p.sizes.map(s => s[1])))} – ${money(Math.max(...p.sizes.map(s => s[1])))}` : (p.was ? `<del>${money(p.was)}</del>` : '') + money(p.price);
+const step = (n, a, d = '') => `<div class="step"><button type="button" data-a="${a}" data-v="-1" ${d} aria-label="${t('less')}">−</button><output>${n}</output><button type="button" data-a="${a}" data-v="1" ${d} aria-label="${t('more')}">+</button></div>`;
+const take = (p, k = 'add') => p.sizes ? `<a class="btn" href="#p-${p.id}">${w(p.pick || 'size')}</a>` : `<button class="btn" data-a="take" data-id="${p.id}">${k === 'add' ? t('add') : w(k)}</button>`;
+const heart = p => `<button class="ib heart" data-a="wish" data-id="${p.id}" aria-pressed="${S.wish.includes(p.id)}" aria-label="${t('wish')}: ${esc(p.name)}">${icon(I.heart)}</button>`;
+const card = p => `<article class="card"><a class="pic" href="#p-${p.id}" tabindex="-1" aria-hidden="true">${visual(p)}</a>${heart(p)}<h3><a href="#p-${p.id}">${esc(p.name)}</a></h3><p class="price">${price(p)}</p>${take(p)}</article>`;
+const rail = list => `<div class="rail" tabindex="0">${list.map(card).join('')}</div>`;
+const note = () => SHOP.sample ? `<p class="note">${w('sample')}</p>` : '';
+const waBtn = (text, label, cls = '') => `<a class="btn wa ${cls}" target="_blank" rel="noopener" href="${wa(text)}">${waIcon}${label}</a>`;
+
+/* Help me choose: sell.js holds the questions, the pairs and the texts */
+const arrow = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${I.r}</svg>`, cimg = c => byId(CI[c]).photos[0];
+const askList = items => `<ul class="ans">${items.map(([href, label, img]) => `<li><a href="${href}">${img ? `<img src="${img}" alt="" width="54" height="54">` : ''}<span>${label}</span>${arrow}</a></li>`).join('')}</ul>`;
+const quiz = (n, h, back, list, foot) => `<section class="qz"><div class="pg"><i style="width:${n * 50 - 15}%"></i></div><div class="in"><div class="qm"><span>${w('of', { n })}</span>${back}</div><h1>${h}</h1>${list}${foot}</div></section>`;
+const pairOf = id => Object.entries(PAIR).find(([, r]) => r[0][0] === id || r[1][0] === id);
+const what = p => { const L = longOf(p); return L ? [L.det.size, ...L.feat].filter((x, i, a) => x && (!i || !x.startsWith(a[0]))).slice(0, 3) : []; };
+function result(k) {
+  const [c, n] = k.split('-'), q = Q[c], [a, b, g] = PAIR[k], two = [a, b].map(x => byId(x[0])), said = `${w(q[0])}: ${w(n)}`, m = g && byId(g[0]);
+  const opt = ([, why], p) => `<article class="opt"><p class="if"><span>${w('iff')}</span>${w(why)}</p><a class="pic" href="#p-${p.id}" tabindex="-1" aria-hidden="true">${visual(p)}</a><h2><a href="#p-${p.id}">${esc(p.name)}</a></h2><ul>${what(p).map(x => `<li>${x}</li>`).join('')}</ul><p class="price">${price(p)}</p>${take(p, 'take')}</article>`;
+  return `<div class="pg"><i style="width:100%"></i></div><div class="rs"><div class="qm"><span>${said}</span><a href="#match-${c}">${w('back')}</a></div><h1>${w('two')}</h1><div class="two">${opt(a, two[0])}${opt(b, two[1])}</div>${note()}
+  <section class="try"><h2>${w('tryT')}</h2><p>${w('tryP')}</p>${waBtn([w('msg'), ...two.map(p => '• ' + p.name), said].join('\n'), w('tryB'))}</section>
+  ${m ? `<section class="gw"><h2>${w('with')}</h2><div><a class="pic" href="#p-${m.id}" tabindex="-1" aria-hidden="true">${visual(m)}</a><div><h3><a href="#p-${m.id}">${esc(m.name)}</a></h3><p>${w(g[1])}</p><p class="price">${price(m)}</p></div></div></section>` : ''}
+  <a class="lk" target="_blank" rel="noopener" href="${wa(`${w('msg2')} ${said}`)}">${w('none')}</a></div>`;
+}
+function fit(p) {
+  const x = pairOf(p.id); if (!x) return '';
+  const [k, r] = x, me = r[0][0] === p.id ? 0 : 1, o = byId(r[1 - me][0]);
+  return `<section class="fit"><div><h2>${w('right')}</h2><p class="y"><b>${w('yes')}</b> ${w(r[me][1])}.</p></div><a class="alt" href="#p-${o.id}"><span class="pic">${visual(o)}</span><span><b>${w('other')}</b> ${w(r[1 - me][1])}.<em>${esc(o.name)}, ${price(o)}</em></span></a><a class="btn" href="#match-${k}">${w('cmp')}</a></section>`;
+}
+const before = p => `<section class="bf"><h2>${w('gtk')}</h2>${['b1', 'b2', 'b3', 'b4'].slice(0, p.cats[0] === 'teeth' ? 3 : 4).map(k => `<details><summary>${w(k)}</summary><p>${w(k + 'a')}</p></details>`).join('')}</section>`;
+
+let startCat = 'face';
+/* The longer line decides the size, so the sentence fills its side in every language */
+const narrow = matchMedia('(max-width:760px),(max-aspect-ratio:11/10)');
+const fitHead = () => { const h = $('#say'); h.style.fontSize = ''; if (!h.clientWidth) return; const f = parseFloat(getComputedStyle(h).fontSize), x = Math.max(...[...h.children].map(e => e.offsetWidth)); h.style.fontSize = Math.min(f * h.clientWidth / x, innerWidth * (narrow.matches ? .15 : .074)) + 'px'; };
+document.fonts?.ready.then(() => fitHead()); addEventListener('resize', fitHead);
+/* one product per answer first, so the row shows the same picks as the questions */
+const picks = c => [...new Set(Object.entries(PAIR).filter(([k]) => k.startsWith(c + '-')).flatMap(([, r]) => r.slice(0, 2).map(x => x[0])))].map(byId);
+const startRow = () => { $('#row').innerHTML = rail(picks(startCat)); document.querySelectorAll('#tb button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === startCat)); };
+function home() {
+  document.querySelectorAll('[data-w]').forEach(e => e.textContent = w(e.dataset.w));
+  document.querySelectorAll('[data-c]').forEach(e => e.textContent = tx(cat(e.dataset.c).n));
+  fitHead();
+  $('#sec-story').innerHTML = `<div class="st"><h2>${w('storyT')}</h2><p>${w('storyP')}</p></div><ul class="vow">${[1, 2, 3].map(i => `<li><h3>${w('v' + i)}</h3><p>${w(`v${i}p`)}</p></li>`).join('')}</ul>`;
+  $('#sec-ask').innerHTML = `<div><h2>${w('h')}</h2><p>${w('heroP')}</p></div><div>${askList(Object.keys(Q).map(k => [`#match-${k}`, w(Q[k][0]), cimg(k)]))}<a class="lk" href="#shop">${w('look')}</a></div>`;
+  $('#sec-start').innerHTML = `<div class="hd"><h2>${w('start')}</h2><div class="tb" id="tb">${CATS.map(c => `<button data-a="start" data-v="${c.id}">${tx(c.n)}</button>`).join('')}</div></div><div id="row"></div>${note()}<p style="margin-top:20px"><a class="btn line" href="#shop">${t('viewAll')}</a></p>`; startRow();
+  const vs = Object.entries(VIDEOS).filter(([id]) => id !== 'miswak' && byId(id)).map(([id, v]) => [id, [S.lang, 'en'].find(l => v[l]), v]).filter(x => x[1]).sort((a, b) => !!a[2][a[1]][2] - !!b[2][b[1]][2] || (b[1] === S.lang) - (a[1] === S.lang)).slice(0, 8);
+  $('#sec-watch').innerHTML = `<div class="hd"><h2>${w('watch')}</h2></div><div class="rail" tabindex="0">${vs.map(([id, l, v]) => `<a class="wt" href="#p-${id}~film"><span class="pic">${visual(byId(id))}<i class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg></i></span><b>${esc(byId(id).name)}<small><bdi>${esc(v[l][1])}</bdi></small></b></a>`).join('')}</div>`; $('#sec-watch').hidden = !vs.length;
+  $('#sec-mis').innerHTML = `<img src="img/miswak-tree.jpg" alt="" loading="lazy"><div><h2>${t('h2')}</h2><p>${t('h2p')}</p><a class="btn" href="#miswak">${t('mwBtn')}</a></div>`;
+}
+const crumb = (...a) => `<nav class="crumb" aria-label="Breadcrumb"><a href="#home">${t('home')}</a>${a.map(x => ` / ${x[0] === '<' ? x : `<span>${x}</span>`}`).join('')}</nav>`;
+
+let curCat = '';
+function results() {
+  const q = S.q.trim().toLowerCase();
+  let l = PRODUCTS.filter(p => (!curCat || p.cats.includes(curCat)) && (!q || [p.name, tx(p.d), tx(p.k), ...p.cats.map(c => tx(cat(c).n))].join(' ').toLowerCase().includes(q)));
+  const f = { s1: (a, b) => a.price - b.price, s2: (a, b) => b.price - a.price, s3: (a, b) => a.name.localeCompare(b.name) }[S.sort]; if (f) l = [...l].sort(f);
+  $('#res').innerHTML = l.length ? `<div class="grid">${l.map(card).join('')}</div>${note()}` : `<div class="none"><p>${t('none')}</p><button class="btn" data-a="clear">${t('clear')}</button></div>`;
+  $('#cnt').textContent = `${t('count')}: ${l.length}`;
+}
+const longOf = p => p.long && (p.long[S.lang] || p.long.en), tabsOf = p => longOf(p) ? ['descT', 'info', 'ordering'] : ['how', 'key', 'ordering'];
+const ul = (a, tag = 'ul') => `<${tag}>${a.map(x => `<li>${x}</li>`).join('')}</${tag}>`;
+function panel(p, k) {
+  const L = longOf(p), sec = (n, h) => `<section><h3>${t(n)}</h3>${h}</section>`;
+  if (k === 'ordering') return `<ol>${[1, 2, 3].map(i => `<li><b>${t('o' + i)}.</b> ${t('o' + i + 'p')}</li>`).join('')}</ol>`;
+  if (k === 'how') return `<p>${tx(p.h)}</p>`;
+  if (k === 'key') return `<p>${tx(p.k)}</p>`;
+  if (k === 'info') return `<table>${[['brand', p.name.split(' ')[0]], ...(L.det.skin ? [[p.long.en.det.area === 'Hair' ? 'hair' : 'skin', L.det.skin]] : []), ['area', L.det.area], ...(L.det.size ? [['size', L.det.size]] : []), ['origin', t('egypt')]].map(([a, b]) => `<tr><th scope="row">${t(a)}</th><td>${b}</td></tr>`).join('')}</table>`;
+  return `<div class="lg"><h2>${L.title}</h2>${L.intro.map(x => `<p>${x}</p>`).join('')}${sec('feat', ul(L.feat))}${L.var ? sec(p.pick, ul(L.var)) : ''}${sec('ben', ul(L.ben))}${sec('whyC', `<p>${L.why}</p>`)}${sec('how', ul(L.use, 'ol'))}${sec('notes', ul(t(p.cats[0] === 'teeth' ? 'noteT' : 'noteL').split('|')))}${sec('ing', `<p>${L.ing || L.ingNote}</p>`)}${sec('faq', L.faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join(''))}</div>`;
+}
+/* Reviews on YouTube. The player loads only after a tap. Inside Claude's preview it cannot run, so there it opens YouTube. */
+const canEmbed = !/claude|anthropic/.test(location.hostname);
+const vtx = k => VT[k][LANGS.indexOf(S.lang)] || VT[k][0];
+function video(id) {
+  const mis = id === 'miswak', v = VIDEOS[id]; if (!v) return '';
+  const k = [S.lang, 'en', ...Object.keys(v)].find(x => v[x]), [y, by, brand] = v[k], img = mis ? 'img/miswak-tree-m.jpg' : byId(id).photos[0];
+  return `<section class="vd" id="film-${id}"><h2>${vtx(mis ? 'about' : brand ? 'film' : 'title')}</h2><div class="vb" data-y="${y}"><a href="https://www.youtube.com/watch?v=${y}" target="_blank" rel="noopener" data-a="play" class="${mis ? 'wide' : ''}"><img src="${img}" alt="" loading="lazy"><i class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg></i><span><bdi>${esc(by)}</bdi>${k === S.lang || !VT[k] ? '' : `<small>${vtx(k)}</small>`}</span></a></div><p class="src">${vtx(brand ? 'brand' : 'note')}</p></section>`;
+}
+const V = {
+  shop(c) {
+    curCat = c || '';
+    const nm = c ? tx(cat(c).n) : t('all');
+    setTimeout(results);
+    return [nm, `${crumb(nm)}<h1>${nm}</h1><div class="tools"><form class="find" role="search">${icon(I.find)}<input id="q-shop" type="search" autocomplete="off" value="${esc(S.q)}" placeholder="${t('search')}" aria-label="${t('search')}"></form><label>${t('sort')} <select id="sort">${['s0', 's1', 's2', 's3'].map(k => `<option value="${k}" ${S.sort === k ? 'selected' : ''}>${t(k)}</option>`).join('')}</select></label><span id="cnt" role="status"></span></div><div id="res"></div>`];
+  },
+  p(id) {
+    const p = byId(id); if (!p) return V.shop();
+    const c = p.cats[0], x = pairOf(id), g = x && x[1][2], rel = [...new Set([...(g ? [byId(g[0])] : []), ...PRODUCTS.filter(y => y.cats[0] === c)])].filter(y => y !== p).slice(0, 8);
+    return [p.name, `${crumb(`<a href="#cat-${c}">${tx(cat(c).n)}</a>`, esc(p.name))}${detail(p)}${fit(p)}
+    <div class="two2"><div class="tabs"><div role="tablist">${tabsOf(p).map((k, i) => `<button role="tab" id="t-${k}" aria-controls="tp" aria-selected="${!i}" data-a="tab" data-v="${k}" data-id="${p.id}">${t(k)}</button>`).join('')}</div><div role="tabpanel" id="tp">${panel(p, tabsOf(p)[0])}</div></div>${before(p)}</div>${video(p.id)}${p.id.startsWith('miswak') ? video('miswak') : ''}<section class="more"><h2>${t('related')}</h2>${rail(rel)}</section>`, '', `<div class="swap">${t('w3p')}</div>`];
+  },
+  match(id) {
+    const [c, n] = (id || '').split('-'), q = Q[c];
+    if (!q) return [w('h'), '', quiz(1, w('h'), '', askList(Object.keys(Q).map(k => [`#match-${k}`, w(Q[k][0]), cimg(k)])), `<a class="lk" href="#shop">${w('look')}</a>`)];
+    if (!PAIR[id]) return [w(q[1]), '', quiz(2, w(q[1]), `<a href="#match">${w('back')}</a>`, askList(q[2].map(k => [`#match-${c}-${k}`, w(k)])), `<a class="lk" target="_blank" rel="noopener" href="${wa(`${w('msg2')} ${w(q[0])}`)}">${w('none')}</a>`)];
+    return [w('two'), '', result(id)];
+  },
+  miswak() {
+    const m = MW[S.lang] || MW.en, list = PRODUCTS.filter(p => p.id.startsWith('miswak'));
+    return [m.t, `${crumb(m.t)}<img class="art" src="img/miswak-tree.jpg" alt=""><h1>${m.t}</h1><p class="lead">${m.lead}</p><h2 class="mh">${m.st}</h2><ol class="tl">${m.s.map(([a, b]) => `<li><h3>${a}</h3><p>${b}</p></li>`).join('')}</ol><h2 class="mh">${m.bt}</h2><ul class="mb">${m.b.map(([a, b]) => `<li><h3>${a}</h3><p>${b}</p></li>`).join('')}</ul><p class="src">${m.src}</p>${video('miswak')}<section class="more"><h2>${m.rt}</h2>${rail(list)}</section>`];
+  },
+  wishlist() { const l = PRODUCTS.filter(p => S.wish.includes(p.id)); return [t('wish'), `${crumb(t('wish'))}<h1 style="margin-bottom:22px">${t('wish')}</h1>${l.length ? `<div class="grid">${l.map(card).join('')}</div>` : `<div class="none"><p>${t('wishEmpty')}</p><a class="btn" href="#shop">${t('browse')}</a></div>`}`]; },
+  about() { return [t('about'), `${crumb(t('about'))}<h1>${t('about')}</h1><p class="lead">${t('aboutP')}</p><ul class="mb" style="margin-top:40px">${[1, 2, 3, 4].map(i => `<li><h3>${t('w' + i)}</h3><p>${t('w' + i + 'p')}</p></li>`).join('')}</ul>`]; },
+  ordering() { return [t('ordering'), `${crumb(t('ordering'))}<h1>${t('ordering')}</h1><ol class="steps">${[1, 2, 3].map(i => `<li><h3>${t('o' + i)}</h3><p>${t('o' + i + 'p')}</p></li>`).join('')}</ol><div class="q3"><h2 style="margin-bottom:12px">${t('q')}</h2>${[1, 2, 3].map(i => `<details ${i === 1 ? 'open' : ''}><summary>${t('q' + i)}</summary><p>${t('a' + i)}</p></details>`).join('')}</div>`]; },
+  contact() { return [t('contact'), `${crumb(t('contact'))}<h1>${t('contact')}</h1><p class="lead">${t('contactP')}</p><p style="margin-block:12px 22px">${t('where')}</p>${waBtn(t('helloQ') + ' ', t('ask'))}`]; }
+};
+let sel = { id: '', size: 0, n: 1 };
+const unit = p => p.sizes ? p.sizes[sel.size][1] : p.price, key = p => p.id + (p.sizes ? '|' + sel.size : '');
+function buyBox(p) {
+  const u = unit(p), T2 = [...SHOP.tiers].reverse();
+  return `<p class="price">${money(u)}</p><p>${tx(p.d)}</p>${p.sizes ? `<fieldset class="sz"><legend>${w(p.pick || 'size')}</legend>${p.sizes.map((s, i) => `<label><input type="radio" name="size" value="${i}" ${i === sel.size ? 'checked' : ''}><span>${sz(s[0])}</span></label>`).join('')}</fieldset>` : ''}<div class="act">${step(sel.n, 'sel')}<button class="btn" data-a="addsel" data-id="${p.id}">${t('add')}</button>${waBtn(orderText({ [key(p)]: sel.n }), t('orderWa'))}</div><div class="tiers"><h3>${t('tier')}</h3><ul>${T2.map(([q, d]) => `<li><span>${q}${q === SHOP.tiers[0][0] ? '+' : ''} ×</span><span>−${d * 100}%</span><span><b>${money(u * (1 - d))}</b> ${t('each')}</span></li>`).join('')}</ul></div><ul class="pi4">${['w1s', 'w2', 'w4'].map(k => `<li>${t(k)}</li>`).join('')}</ul>${note()}`;
+}
+function detail(p) {
+  sel = { id: p.id, size: 0, n: 1 };
+  return `<div class="pd"><div><div style="position:relative"><div class="gal" tabindex="0">${p.photos.map((s, i) => `<div class="pic"><img src="${s}" alt="${i ? '' : esc(p.name)}"></div>`).join('')}</div>${heart(p)}</div><div class="th" ${p.photos.length < 2 ? 'hidden' : ''}>${p.photos.map((s, i) => `<button data-a="shot" data-v="${i}" aria-label="${i + 1} / ${p.photos.length}"><img src="${s}" alt=""></button>`).join('')}</div></div><div class="info"><h1>${esc(p.name)}</h1><div class="info" data-box="${p.id}">${buyBox(p)}</div></div></div>`;
+}
+const redraw = el => { const b = el.closest('[data-box]'); if (b) b.innerHTML = buyBox(byId(b.dataset.box)); };
+
+const lines = c => Object.entries(c).map(([k, n]) => { const [id, s] = k.split('|'), p = byId(id); if (!p || (p.sizes && !p.sizes[+s])) return null; const u = p.sizes ? p.sizes[+s][1] : p.price; return { k, n, p, size: p.sizes ? sz(p.sizes[+s][0]) : '', raw: p.sizes ? p.sizes[+s][0] : '', u, sum: u * n * (1 - off(n)), full: u * n }; }).filter(Boolean);
+function orderText(c) {
+  const l = lines(c), tot = l.reduce((a, x) => a + x.sum, 0);
+  return [t('hello'), ...l.map(x => `• ${x.n} × ${x.p.name}${x.raw ? ', ' + x.raw : ''}: ${money(x.sum, 'EUR')}`), `${t('total')}: ${money(tot, 'EUR')}`, S.name && `${tx(T.name)}: ${S.name}`, S.room && `${t('room').replace(/ \(.*/, '')}: ${S.room}`].filter(Boolean).join('\n');
+}
+function counts() {
+  const n = Object.values(S.cart).reduce((a, b) => a + b, 0), m = { cart: n, wish: S.wish.length };
+  document.querySelectorAll('[data-n]').forEach(e => { const v = m[e.dataset.n]; e.textContent = v; e.hidden = !v; });
+}
+const dhead = s => `<div class="dh"><h2>${s}</h2><button class="ib" data-a="close" aria-label="${t('close')}">${icon(I.x)}</button></div>`;
+function drawCart() {
+  const l = lines(S.cart), full = l.reduce((a, x) => a + x.full, 0), sum = l.reduce((a, x) => a + x.sum, 0);
+  $('#cart').innerHTML = dhead(t('cart')) + (l.length ? l.map(x => `<div class="li"><a class="pic" href="#p-${x.p.id}">${visual(x.p)}</a><h3>${esc(x.p.name)}${x.size ? `, ${x.size}` : ''}</h3><b class="price">${money(x.sum)}</b><small>${money(x.u)} ${t('each')}${off(x.n) ? `, -${off(x.n) * 100}%` : ''}</small><span></span>${step(x.n, 'qty', `data-k="${x.k}"`)}<button class="x" data-a="rm" data-k="${x.k}">${t('remove')}</button></div>`).join('') + `<div class="sum"><dl>${full - sum > .001 ? `<dt>${t('sub')}</dt><dd>${money(full)}</dd><dt>${t('save')}</dt><dd>−${money(full - sum)}</dd>` : ''}<dt class="tt">${t('total')}</dt><dd class="tt" id="tot">${money(sum)}</dd></dl>${S.cur !== 'EUR' ? `<p>${t('approx')}</p>` : ''}<label>${t('name')}<input id="c-name" autocomplete="given-name" value="${esc(S.name)}"></label><label>${t('room')}<input id="c-room" autocomplete="off" inputmode="numeric" value="${esc(S.room)}"></label><span id="c-send">${waBtn(orderText(S.cart), t('send'))}</span><p>${t('payNote')}</p></div>` : `<div class="none w"><p>${t('empty')}</p><a class="btn" href="#shop">${t('browse')}</a></div>`);
+}
+function drawMenu() {
+  $('#menu').innerHTML = dhead(t('menu')) + `<form class="find" role="search">${icon(I.find)}<input id="q-menu" type="search" autocomplete="off" value="${esc(S.q)}" placeholder="${t('search')}" aria-label="${t('search')}"></form><nav>${[['match', w('help')], ...CATS.map(c => ['cat-' + c.id, tx(c.n)]), ['shop', t('all')], ['miswak', w('story')]].map(([h, n]) => `<a href="#${h}">${n}</a>`).join('')}</nav><nav>${['wishlist', 'ordering', 'about', 'contact'].map(k => `<a href="#${k}">${t(k === 'wishlist' ? 'wish' : k)}</a>`).join('')}</nav>`;
+}
+/* Full product texts live in t-<language>.js and load when that language is picked */
+const got = { en: 1 };
+function texts(done) {
+  const L = S.lang, i = LANGS.indexOf(L); if (got[L] || i < 0) return done();
+  const s = document.createElement('script'); s.src = `t-${L}.js`;
+  s.onload = () => {
+    got[L] = 1; const { ui, ...P } = TR[L];
+    for (const p of PRODUCTS) { const x = P[p.id]; if (!x) continue; for (const k of ['d', 'k', 'h']) if (x[k] && !p[k][i]) p[k][i] = x[k]; if (p.long && x.long) p.long[L] = x.long; }
+    if (ui) { for (const k in ui.t) if (T[k]) T[k][i] = ui.t[k]; for (const c of CATS) c.n[i] = ui.c[c.id]; }
+    if (S.lang === L) done();
+  };
+  s.onerror = () => { s.remove(); done(); };
+  document.head.append(s);
+}
+function chrome() {
+  document.documentElement.lang = S.lang; $('#lang').value = S.lang;
+  document.querySelectorAll('[data-l]').forEach(e => e.setAttribute('aria-label', t(e.dataset.l)));
+  $('#burger').setAttribute('aria-label', t('menu')); $('#find').setAttribute('aria-label', t('search'));
+  $('#top').innerHTML = [...CATS.map(c => ['cat-' + c.id, tx(c.n)]), ['shop', t('all')], ['miswak', w('story')]].map(([h, n]) => `<a href="#${h}">${n}</a>`).join('');
+  $('#fab').href = wa(t('helloQ') + ' '); $('#fab').setAttribute('aria-label', t('ask'));
+  $('#foot').innerHTML = `<div class="fa"><h2>${t('ctaT')}</h2>${waBtn(t('helloQ') + ' ', t('ask'))}</div><nav aria-label="${t('menu')}">${['home', 'shop', 'ordering', 'about', 'contact'].map(k => `<a href="#${k}">${t(k)}</a>`).join('')}</nav><div class="fb"><select id="cur" aria-label="€ $ E£">${[['EUR', '€ EUR'], ['USD', '$ USD'], ['EGP', 'E£ EGP']].map(([k, n]) => `<option value="${k}" ${k === S.cur ? 'selected' : ''}>${n}</option>`).join('')}</select><p>${t('where')}</p><p>© ${new Date().getFullYear()} Dr. Turtle</p></div>`;
+}
+function route(first) {
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  const [h, film] = location.hash.slice(1).split('~'), m = h.match(/^(p|cat|match)-(.+)$/), isHome = !h || h === 'home' || (!m && !Object.hasOwn(V, h));
+  document.body.classList.toggle('at-home', isHome); $('#home').hidden = !isHome; $('#view').hidden = isHome;
+  if (isHome) { home(); document.title = 'Dr. Turtle'; }
+  else {
+    const [title, html, wide = '', head = ''] = m ? (m[1] === 'cat' ? V.shop(cat(m[2]) ? m[2] : '') : V[m[1]](m[2])) : V[h]();
+    $('#view').innerHTML = `${head}${html ? `<div class="page">${html}</div>` : ''}${wide}`; document.title = `${title} | Dr. Turtle`;
+  }
+  const at = m && m[1] === 'p' && byId(m[2]) ? 'cat-' + byId(m[2]).cats[0] : h;
+  document.querySelectorAll('#top a').forEach(a => { const on = a.getAttribute('href') === '#' + at; on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); if (on) $('#top').scrollLeft = a.offsetLeft - innerWidth / 2 + a.offsetWidth / 2; });
+  $('#fab').hidden = /^match/.test(h); $('#foot').classList.toggle('q', /^match/.test(h)); counts();
+  const f = film && document.querySelector('.vd'); if (f) return scrollTo(0, f.getBoundingClientRect().top + scrollY - 90);
+  if (first !== true) { scrollTo(0, 0); $('#main').focus({ preventScroll: true }); }
+}
+let tm; const toast = s => { $('#toast').innerHTML = `${s}<button data-a="cart">${t('cart')}</button>`; $('#toast').hidden = false; clearTimeout(tm); tm = setTimeout(() => $('#toast').hidden = true, 3500); };
+const put = (k, n) => { S.cart[k] = (S.cart[k] || 0) + n; save(); counts(); toast(t('added')); };
+const slideTo = (el, i) => el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
+const A = {
+  take(b) { put(b.dataset.id, 1); },
+  play(b) { const x = b.closest('.vb'), f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${x.dataset.y}?autoplay=1&playsinline=1&rel=0&cc_load_policy=1&hl=${S.lang}&cc_lang_pref=${S.lang}`; f.title = 'YouTube'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; x.replaceChildren(f); },
+  start(b) { startCat = b.dataset.v; startRow(); },
+  menu(b) { drawMenu(); $('#menu').showModal(); if (b.dataset.v) $('#q-menu').focus(); }, cart() { $('#toast').hidden = true; drawCart(); $('#cart').showModal(); }, close(b) { b.closest('dialog').close(); },
+  sel(b) { sel.n = Math.min(20, Math.max(1, sel.n + +b.dataset.v)); redraw(b); },
+  addsel(b) { put(key(byId(b.dataset.id)), sel.n); },
+  wish(b) { const id = b.dataset.id, i = S.wish.indexOf(id); i < 0 ? S.wish.push(id) : S.wish.splice(i, 1); save(); counts(); document.querySelectorAll(`.heart[data-id="${id}"]`).forEach(x => x.setAttribute('aria-pressed', i < 0)); if (location.hash === '#wishlist') route(true); },
+  qty(b) { const k = b.dataset.k; S.cart[k] = Math.min(20, S.cart[k] + +b.dataset.v); if (S.cart[k] < 1) delete S.cart[k]; save(); counts(); drawCart(); }, rm(b) { delete S.cart[b.dataset.k]; save(); counts(); drawCart(); },
+  shot(b) { slideTo(b.closest('.pd').querySelector('.gal'), +b.dataset.v); },
+  tab(b) { document.querySelectorAll('[role=tab]').forEach(x => x.setAttribute('aria-selected', x === b)); $('#tp').innerHTML = panel(byId(b.dataset.id), b.dataset.v); },
+  clear() { S.q = ''; save(); location.hash === '#shop' ? route(true) : location.hash = '#shop'; }
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (b && b.dataset.a === 'play') { if (!canEmbed) return; e.preventDefault(); } if (b) return A[b.dataset.a](b);
+  if (e.target.tagName === 'DIALOG') return e.target.close();
+  const a = e.target.closest('a[href^="#"]'); if (a && a.getAttribute('href') === (location.hash || '#home')) { e.preventDefault(); route(); }
+});
+document.addEventListener('change', e => { const i = e.target.id, v = e.target.value;
+  if (i === 'lang' || i === 'cur') { S[i] = v; save(); texts(() => { chrome(); route(true); }); } else if (i === 'sort') { S.sort = v; save(); results(); }
+  else if (e.target.name === 'size') { sel.size = +v; const p = byId(sel.id); if (p.pick) slideTo(e.target.closest('.pd').querySelector('.gal'), sel.size + 1); redraw(e.target); } });
+document.addEventListener('input', e => { const i = e.target.id, v = e.target.value;
+  if (i === 'q-shop') { S.q = v; save(); results(); } else if (i === 'c-name' || i === 'c-room') { S[i.slice(2)] = v; save(); $('#c-send').innerHTML = waBtn(orderText(S.cart), t('send')); } });
+document.addEventListener('submit', e => { e.preventDefault(); const i = e.target.querySelector('input'); S.q = i.value; save(); if (i.id === 'q-shop') return i.blur(); i.value = ''; location.hash === '#shop' ? route() : location.hash = '#shop'; });
+document.addEventListener('keydown', e => { const r = e.target.closest?.('.rail,.gal'); if (r === e.target && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); r.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * r.clientWidth * .5, behavior: 'smooth' }); } });
+addEventListener('hashchange', route);
+addEventListener('scroll', () => document.body.classList.toggle('down', scrollY > 40), { passive: true });
+const boot = d => { load(d); chrome(); route(true); if (!got[S.lang]) texts(() => { chrome(); route(true); }); };
+const hot = window.claude?.hot; hot?.snapshot?.(() => S); hot?.ready ? hot.ready(boot) : boot(hot?.data);
+}
