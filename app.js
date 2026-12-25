@@ -3,7 +3,7 @@
 PRODUCTS.splice(0, PRODUCTS.length, ...PRODUCTS.filter(p => p.long));
 CATS.splice(0, CATS.length, ...CATS.filter(c => PRODUCTS.some(p => p.cats.includes(c.id))));
 for (const p of PRODUCTS) p.cats = p.cats.filter(x => CATS.some(c => c.id === x));
-const $ = s => document.querySelector(s), KEY = 'drturtle-shop2';
+const $ = s => document.querySelector(s), KEY = 'drcorner-shop';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const S = { cart: {}, wish: [], lang: LANGS.includes((navigator.language || '').slice(0, 2)) ? navigator.language.slice(0, 2) : 'en', cur: 'EUR', name: '', room: '', q: '', sort: 's0' };
 /* Saved data comes back from the phone, so it is checked field by field before it is used */
@@ -190,16 +190,16 @@ function chrome() {
   $('#burger').setAttribute('aria-label', t('menu')); $('#find').setAttribute('aria-label', t('search'));
   $('#top').innerHTML = [...CATS.map(c => ['cat-' + c.id, tx(c.n)]), ['shop', t('all')], ['miswak', w('story')]].map(([h, n]) => `<a href="#${h}">${n}</a>`).join('');
   $('#fab').href = wa(t('helloQ') + ' '); $('#fab').setAttribute('aria-label', t('ask'));
-  $('#foot').innerHTML = `<div class="fa"><h2>${t('ctaT')}</h2>${waBtn(t('helloQ') + ' ', t('ask'))}</div><nav aria-label="${t('menu')}">${['home', 'shop', 'ordering', 'about', 'contact'].map(k => `<a href="#${k}">${t(k)}</a>`).join('')}</nav><div class="fb"><select id="cur" aria-label="€ $ E£">${[['EUR', '€ EUR'], ['USD', '$ USD'], ['EGP', 'E£ EGP']].map(([k, n]) => `<option value="${k}" ${k === S.cur ? 'selected' : ''}>${n}</option>`).join('')}</select><p>${t('where')}</p><p>© ${new Date().getFullYear()} Dr. Turtle</p></div>`;
+  $('#foot').innerHTML = `<div class="fa"><h2>${t('ctaT')}</h2>${waBtn(t('helloQ') + ' ', t('ask'))}</div><nav aria-label="${t('menu')}">${['home', 'shop', 'ordering', 'about', 'contact'].map(k => `<a href="#${k}">${t(k)}</a>`).join('')}</nav><div class="fb"><select id="cur" aria-label="€ $ E£">${[['EUR', '€ EUR'], ['USD', '$ USD'], ['EGP', 'E£ EGP']].map(([k, n]) => `<option value="${k}" ${k === S.cur ? 'selected' : ''}>${n}</option>`).join('')}</select><p>${t('where')}</p><p>© ${new Date().getFullYear()} Dr. Corner</p></div>`;
 }
 function route(first) {
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
   const [h, film] = location.hash.slice(1).split('~'), m = h.match(/^(p|cat|match|for)-(.+)$/), isHome = !h || h === 'home' || (!m && !Object.hasOwn(V, h));
   document.body.classList.toggle('at-home', isHome); $('#home').hidden = !isHome; $('#view').hidden = isHome;
-  if (isHome) { home(); document.title = 'Dr. Turtle'; }
+  if (isHome) { home(); document.title = 'Dr. Corner'; }
   else {
     const [title, html, wide = '', head = ''] = m ? (m[1] === 'cat' ? V.shop(cat(m[2]) ? m[2] : '') : (m[1] === 'for' && !POINTS.some(a => a[0] === m[2]) ? V.shop() : V[m[1]](m[2]))) : V[h]();
-    $('#view').innerHTML = `${head}${html ? `<div class="page">${html}</div>` : ''}${wide}`; document.title = `${title} | Dr. Turtle`;
+    $('#view').innerHTML = `${head}${html ? `<div class="page">${html}</div>` : ''}${wide}`; document.title = `${title} | Dr. Corner`;
   }
   const at = m && m[1] === 'p' && byId(m[2]) ? 'cat-' + byId(m[2]).cats[0] : h;
   document.querySelectorAll('#top a').forEach(a => { const on = a.getAttribute('href') === '#' + at; on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); if (on) $('#top').scrollLeft = a.offsetLeft - innerWidth / 2 + a.offsetWidth / 2; });

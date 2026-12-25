@@ -1,4 +1,4 @@
-/* Dr. Turtle store data. Edit this file to change the shop: settings, categories, products, guides.
+/* Dr. Corner store data. Edit this file to change the shop: settings, categories, products, guides.
    Every text list is in this order: English, German, Italian, Polish, Czech. */
 
 const SHOP = {
