@@ -6,7 +6,16 @@ for (const p of PRODUCTS) p.cats = p.cats.filter(x => CATS.some(c => c.id === x)
 const $ = s => document.querySelector(s), KEY = 'drturtle-shop2';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const S = { cart: {}, wish: [], lang: LANGS.includes((navigator.language || '').slice(0, 2)) ? navigator.language.slice(0, 2) : 'en', cur: 'EUR', name: '', room: '', q: '', sort: 's0' };
-const load = o => { if (o) for (const k in S) if (k in o && typeof o[k] === typeof S[k]) S[k] = o[k]; };
+/* Saved data comes back from the phone, so it is checked field by field before it is used */
+const load = o => {
+  if (!o || typeof o !== 'object') return;
+  const one = (k, ok) => { if (ok.includes(o[k])) S[k] = o[k]; }, txt = (k, n) => { if (typeof o[k] === 'string') S[k] = o[k].slice(0, n); };
+  one('lang', LANGS); one('cur', Object.keys(SHOP.rates)); one('sort', ['s0', 's1', 's2', 's3']); txt('name', 60); txt('room', 12); txt('q', 60);
+  if (Array.isArray(o.wish)) S.wish = [...new Set(o.wish)].filter(id => PRODUCTS.some(p => p.id === id));
+  S.cart = {};
+  if (o.cart && typeof o.cart === 'object') for (const p of PRODUCTS) for (const k of p.sizes ? p.sizes.map((_, i) => `${p.id}|${i}`) : [p.id]) { const n = Object.hasOwn(o.cart, k) ? Math.trunc(o.cart[k]) : 0; if (n > 0) S.cart[k] = Math.min(20, n); }
+};
+Object.freeze(SHOP); Object.freeze(SHOP.rates);
 try { load(JSON.parse(localStorage.getItem(KEY))); } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const li = () => Math.max(0, LANGS.indexOf(S.lang)), tx = a => a[li()] || a[0], t = k => tx(T[k]), w = (k, o = {}) => tx(W[k]).replace(/{(\w)}/g, (_, x) => o[x]);
@@ -32,13 +41,13 @@ const waBtn = (text, label, cls = '') => `<a class="btn wa ${cls}" target="_blan
 /* Help me choose: sell.js holds the questions, the pairs and the texts */
 const arrow = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${I.r}</svg>`, cimg = c => byId(CI[c]).photos[0];
 const askList = items => `<ul class="ans">${items.map(([href, label, img]) => `<li><a href="${href}">${img ? `<img src="${img}" alt="" width="54" height="54">` : ''}<span>${label}</span>${arrow}</a></li>`).join('')}</ul>`;
-const quiz = (n, h, back, list, foot) => `<section class="qz"><div class="pg"><i style="width:${n * 50 - 15}%"></i></div><div class="in"><div class="qm"><span>${w('of', { n })}</span>${back}</div><h1>${h}</h1>${list}${foot}</div></section>`;
+const quiz = (n, h, back, list, foot) => `<section class="qz"><div class="pg"><i class="p${n}"></i></div><div class="in"><div class="qm"><span>${w('of', { n })}</span>${back}</div><h1>${h}</h1>${list}${foot}</div></section>`;
 const pairOf = id => Object.entries(PAIR).find(([, r]) => r[0][0] === id || r[1][0] === id);
 const what = p => { const L = longOf(p); return L ? [L.det.size, ...L.feat].filter((x, i, a) => x && (!i || !x.startsWith(a[0]))).slice(0, 3) : []; };
 function result(k) {
   const [c, n] = k.split('-'), q = Q[c], [a, b, g] = PAIR[k], two = [a, b].map(x => byId(x[0])), said = `${w(q[0])}: ${w(n)}`, m = g && byId(g[0]);
   const opt = ([, why], p) => `<article class="opt"><p class="if"><span>${w('iff')}</span>${w(why)}</p><a class="pic" href="#p-${p.id}" tabindex="-1" aria-hidden="true">${visual(p)}</a><h2><a href="#p-${p.id}">${esc(p.name)}</a></h2><ul>${what(p).map(x => `<li>${x}</li>`).join('')}</ul><p class="price">${price(p)}</p>${take(p, 'take')}</article>`;
-  return `<div class="pg"><i style="width:100%"></i></div><div class="rs"><div class="qm"><span>${said}</span><a href="#match-${c}">${w('back')}</a></div><h1>${w('two')}</h1><div class="two">${opt(a, two[0])}${opt(b, two[1])}</div>${note()}
+  return `<div class="pg"><i class="p3"></i></div><div class="rs"><div class="qm"><span>${said}</span><a href="#match-${c}">${w('back')}</a></div><h1>${w('two')}</h1><div class="two">${opt(a, two[0])}${opt(b, two[1])}</div>${note()}
   <section class="try"><h2>${w('tryT')}</h2><p>${w('tryP')}</p>${waBtn([w('msg'), ...two.map(p => '• ' + p.name), said].join('\n'), w('tryB'))}</section>
   ${m ? `<section class="gw"><h2>${w('with')}</h2><div><a class="pic" href="#p-${m.id}" tabindex="-1" aria-hidden="true">${visual(m)}</a><div><h3><a href="#p-${m.id}">${esc(m.name)}</a></h3><p>${w(g[1])}</p><p class="price">${price(m)}</p></div></div></section>` : ''}
   <a class="lk" target="_blank" rel="noopener" href="${wa(`${w('msg2')} ${said}`)}">${w('none')}</a></div>`;
@@ -64,7 +73,7 @@ function home() {
   fitHead();
   $('#sec-story').innerHTML = `<div class="st"><h2>${w('storyT')}</h2><p>${w('storyP')}</p></div><ul class="vow">${[1, 2, 3].map(i => `<li><h3>${w('v' + i)}</h3><p>${w(`v${i}p`)}</p></li>`).join('')}</ul>`;
   $('#sec-ask').innerHTML = `<div><h2>${w('h')}</h2><p>${w('heroP')}</p></div><div>${askList(Object.keys(Q).map(k => [`#match-${k}`, w(Q[k][0]), cimg(k)]))}<a class="lk" href="#shop">${w('look')}</a></div>`;
-  $('#sec-start').innerHTML = `<div class="hd"><h2>${w('start')}</h2><div class="tb" id="tb">${CATS.map(c => `<button data-a="start" data-v="${c.id}">${tx(c.n)}</button>`).join('')}</div></div><div id="row"></div>${note()}<p style="margin-top:20px"><a class="btn line" href="#shop">${t('viewAll')}</a></p>`; startRow();
+  $('#sec-start').innerHTML = `<div class="hd"><h2>${w('start')}</h2><div class="tb" id="tb">${CATS.map(c => `<button data-a="start" data-v="${c.id}">${tx(c.n)}</button>`).join('')}</div></div><div id="row"></div>${note()}<p class="mt20"><a class="btn line" href="#shop">${t('viewAll')}</a></p>`; startRow();
   const vs = Object.entries(VIDEOS).filter(([id]) => id !== 'miswak' && byId(id)).map(([id, v]) => [id, [S.lang, 'en'].find(l => v[l]), v]).filter(x => x[1]).sort((a, b) => !!a[2][a[1]][2] - !!b[2][b[1]][2] || (b[1] === S.lang) - (a[1] === S.lang)).slice(0, 8);
   $('#sec-watch').innerHTML = `<div class="hd"><h2>${w('watch')}</h2></div><div class="rail" tabindex="0">${vs.map(([id, l, v]) => `<a class="wt" href="#p-${id}~film"><span class="pic">${visual(byId(id))}<i class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg></i></span><b>${esc(byId(id).name)}<small><bdi>${esc(v[l][1])}</bdi></small></b></a>`).join('')}</div>`; $('#sec-watch').hidden = !vs.length;
   $('#sec-mis').innerHTML = `<img src="img/miswak-tree.jpg" alt="" loading="lazy"><div><h2>${t('h2')}</h2><p>${t('h2p')}</p><a class="btn" href="#miswak">${t('mwBtn')}</a></div>`;
@@ -102,7 +111,7 @@ const V = {
     curCat = c || '';
     const nm = c ? tx(cat(c).n) : t('all');
     setTimeout(results);
-    return [nm, `${crumb(nm)}<h1>${nm}</h1><div class="tools"><form class="find" role="search">${icon(I.find)}<input id="q-shop" type="search" autocomplete="off" value="${esc(S.q)}" placeholder="${t('search')}" aria-label="${t('search')}"></form><label>${t('sort')} <select id="sort">${['s0', 's1', 's2', 's3'].map(k => `<option value="${k}" ${S.sort === k ? 'selected' : ''}>${t(k)}</option>`).join('')}</select></label><span id="cnt" role="status"></span></div><div id="res"></div>`];
+    return [nm, `${crumb(nm)}<h1>${nm}</h1><div class="tools"><form class="find" role="search">${icon(I.find)}<input id="q-shop" maxlength="60" type="search" autocomplete="off" value="${esc(S.q)}" placeholder="${t('search')}" aria-label="${t('search')}"></form><label>${t('sort')} <select id="sort">${['s0', 's1', 's2', 's3'].map(k => `<option value="${k}" ${S.sort === k ? 'selected' : ''}>${t(k)}</option>`).join('')}</select></label><span id="cnt" role="status"></span></div><div id="res"></div>`];
   },
   p(id) {
     const p = byId(id); if (!p) return V.shop();
@@ -120,10 +129,10 @@ const V = {
     const m = MW[S.lang] || MW.en, list = PRODUCTS.filter(p => p.id.startsWith('miswak'));
     return [m.t, `${crumb(m.t)}<img class="art" src="img/miswak-tree.jpg" alt=""><h1>${m.t}</h1><p class="lead">${m.lead}</p><h2 class="mh">${m.st}</h2><ol class="tl">${m.s.map(([a, b]) => `<li><h3>${a}</h3><p>${b}</p></li>`).join('')}</ol><h2 class="mh">${m.bt}</h2><ul class="mb">${m.b.map(([a, b]) => `<li><h3>${a}</h3><p>${b}</p></li>`).join('')}</ul><p class="src">${m.src}</p>${video('miswak')}<section class="more"><h2>${m.rt}</h2>${rail(list)}</section>`];
   },
-  wishlist() { const l = PRODUCTS.filter(p => S.wish.includes(p.id)); return [t('wish'), `${crumb(t('wish'))}<h1 style="margin-bottom:22px">${t('wish')}</h1>${l.length ? `<div class="grid">${l.map(card).join('')}</div>` : `<div class="none"><p>${t('wishEmpty')}</p><a class="btn" href="#shop">${t('browse')}</a></div>`}`]; },
-  about() { return [t('about'), `${crumb(t('about'))}<h1>${t('about')}</h1><p class="lead">${t('aboutP')}</p><ul class="mb" style="margin-top:40px">${[1, 2, 3, 4].map(i => `<li><h3>${t('w' + i)}</h3><p>${t('w' + i + 'p')}</p></li>`).join('')}</ul>`]; },
-  ordering() { return [t('ordering'), `${crumb(t('ordering'))}<h1>${t('ordering')}</h1><ol class="steps">${[1, 2, 3].map(i => `<li><h3>${t('o' + i)}</h3><p>${t('o' + i + 'p')}</p></li>`).join('')}</ol><div class="q3"><h2 style="margin-bottom:12px">${t('q')}</h2>${[1, 2, 3].map(i => `<details ${i === 1 ? 'open' : ''}><summary>${t('q' + i)}</summary><p>${t('a' + i)}</p></details>`).join('')}</div>`]; },
-  contact() { return [t('contact'), `${crumb(t('contact'))}<h1>${t('contact')}</h1><p class="lead">${t('contactP')}</p><p style="margin-block:12px 22px">${t('where')}</p>${waBtn(t('helloQ') + ' ', t('ask'))}`]; }
+  wishlist() { const l = PRODUCTS.filter(p => S.wish.includes(p.id)); return [t('wish'), `${crumb(t('wish'))}<h1 class="mb22">${t('wish')}</h1>${l.length ? `<div class="grid">${l.map(card).join('')}</div>` : `<div class="none"><p>${t('wishEmpty')}</p><a class="btn" href="#shop">${t('browse')}</a></div>`}`]; },
+  about() { return [t('about'), `${crumb(t('about'))}<h1>${t('about')}</h1><p class="lead">${t('aboutP')}</p><ul class="mb" id="promise">${[1, 2, 3, 4].map(i => `<li><h3>${t('w' + i)}</h3><p>${t('w' + i + 'p')}</p></li>`).join('')}</ul>`]; },
+  ordering() { return [t('ordering'), `${crumb(t('ordering'))}<h1>${t('ordering')}</h1><ol class="steps">${[1, 2, 3].map(i => `<li><h3>${t('o' + i)}</h3><p>${t('o' + i + 'p')}</p></li>`).join('')}</ol><div class="q3"><h2 class="mb12">${t('q')}</h2>${[1, 2, 3].map(i => `<details ${i === 1 ? 'open' : ''}><summary>${t('q' + i)}</summary><p>${t('a' + i)}</p></details>`).join('')}</div>`]; },
+  contact() { return [t('contact'), `${crumb(t('contact'))}<h1>${t('contact')}</h1><p class="lead">${t('contactP')}</p><p class="mt12 mb22">${t('where')}</p>${waBtn(t('helloQ') + ' ', t('ask'))}`]; }
 };
 let sel = { id: '', size: 0, n: 1 };
 const unit = p => p.sizes ? p.sizes[sel.size][1] : p.price, key = p => p.id + (p.sizes ? '|' + sel.size : '');
@@ -133,7 +142,7 @@ function buyBox(p) {
 }
 function detail(p) {
   sel = { id: p.id, size: 0, n: 1 };
-  return `<div class="pd"><div><div style="position:relative"><div class="gal" tabindex="0">${p.photos.map((s, i) => `<div class="pic"><img src="${s}" alt="${i ? '' : esc(p.name)}"></div>`).join('')}</div>${heart(p)}</div><div class="th" ${p.photos.length < 2 ? 'hidden' : ''}>${p.photos.map((s, i) => `<button data-a="shot" data-v="${i}" aria-label="${i + 1} / ${p.photos.length}"><img src="${s}" alt=""></button>`).join('')}</div></div><div class="info"><h1>${esc(p.name)}</h1><div class="info" data-box="${p.id}">${buyBox(p)}</div></div></div>`;
+  return `<div class="pd"><div><div class="rel"><div class="gal" tabindex="0">${p.photos.map((s, i) => `<div class="pic"><img src="${s}" alt="${i ? '' : esc(p.name)}"></div>`).join('')}</div>${heart(p)}</div><div class="th" ${p.photos.length < 2 ? 'hidden' : ''}>${p.photos.map((s, i) => `<button data-a="shot" data-v="${i}" aria-label="${i + 1} / ${p.photos.length}"><img src="${s}" alt=""></button>`).join('')}</div></div><div class="info"><h1>${esc(p.name)}</h1><div class="info" data-box="${p.id}">${buyBox(p)}</div></div></div>`;
 }
 const redraw = el => { const b = el.closest('[data-box]'); if (b) b.innerHTML = buyBox(byId(b.dataset.box)); };
 
@@ -149,10 +158,10 @@ function counts() {
 const dhead = s => `<div class="dh"><h2>${s}</h2><button class="ib" data-a="close" aria-label="${t('close')}">${icon(I.x)}</button></div>`;
 function drawCart() {
   const l = lines(S.cart), full = l.reduce((a, x) => a + x.full, 0), sum = l.reduce((a, x) => a + x.sum, 0);
-  $('#cart').innerHTML = dhead(t('cart')) + (l.length ? l.map(x => `<div class="li"><a class="pic" href="#p-${x.p.id}">${visual(x.p)}</a><h3>${esc(x.p.name)}${x.size ? `, ${x.size}` : ''}</h3><b class="price">${money(x.sum)}</b><small>${money(x.u)} ${t('each')}${off(x.n) ? `, -${off(x.n) * 100}%` : ''}</small><span></span>${step(x.n, 'qty', `data-k="${x.k}"`)}<button class="x" data-a="rm" data-k="${x.k}">${t('remove')}</button></div>`).join('') + `<div class="sum"><dl>${full - sum > .001 ? `<dt>${t('sub')}</dt><dd>${money(full)}</dd><dt>${t('save')}</dt><dd>−${money(full - sum)}</dd>` : ''}<dt class="tt">${t('total')}</dt><dd class="tt" id="tot">${money(sum)}</dd></dl>${S.cur !== 'EUR' ? `<p>${t('approx')}</p>` : ''}<label>${t('name')}<input id="c-name" autocomplete="given-name" value="${esc(S.name)}"></label><label>${t('room')}<input id="c-room" autocomplete="off" inputmode="numeric" value="${esc(S.room)}"></label><span id="c-send">${waBtn(orderText(S.cart), t('send'))}</span><p>${t('payNote')}</p></div>` : `<div class="none w"><p>${t('empty')}</p><a class="btn" href="#shop">${t('browse')}</a></div>`);
+  $('#cart').innerHTML = dhead(t('cart')) + (l.length ? l.map(x => `<div class="li"><a class="pic" href="#p-${x.p.id}">${visual(x.p)}</a><h3>${esc(x.p.name)}${x.size ? `, ${x.size}` : ''}</h3><b class="price">${money(x.sum)}</b><small>${money(x.u)} ${t('each')}${off(x.n) ? `, -${off(x.n) * 100}%` : ''}</small><span></span>${step(x.n, 'qty', `data-k="${x.k}"`)}<button class="x" data-a="rm" data-k="${x.k}">${t('remove')}</button></div>`).join('') + `<div class="sum"><dl>${full - sum > .001 ? `<dt>${t('sub')}</dt><dd>${money(full)}</dd><dt>${t('save')}</dt><dd>−${money(full - sum)}</dd>` : ''}<dt class="tt">${t('total')}</dt><dd class="tt" id="tot">${money(sum)}</dd></dl>${S.cur !== 'EUR' ? `<p>${t('approx')}</p>` : ''}<label>${t('name')}<input id="c-name" maxlength="60" autocomplete="given-name" value="${esc(S.name)}"></label><label>${t('room')}<input id="c-room" maxlength="12" autocomplete="off" inputmode="numeric" value="${esc(S.room)}"></label><span id="c-send">${waBtn(orderText(S.cart), t('send'))}</span><p>${t('payNote')}</p></div>` : `<div class="none w"><p>${t('empty')}</p><a class="btn" href="#shop">${t('browse')}</a></div>`);
 }
 function drawMenu() {
-  $('#menu').innerHTML = dhead(t('menu')) + `<form class="find" role="search">${icon(I.find)}<input id="q-menu" type="search" autocomplete="off" value="${esc(S.q)}" placeholder="${t('search')}" aria-label="${t('search')}"></form><nav>${[['match', w('help')], ...CATS.map(c => ['cat-' + c.id, tx(c.n)]), ['shop', t('all')], ['miswak', w('story')]].map(([h, n]) => `<a href="#${h}">${n}</a>`).join('')}</nav><nav>${['wishlist', 'ordering', 'about', 'contact'].map(k => `<a href="#${k}">${t(k === 'wishlist' ? 'wish' : k)}</a>`).join('')}</nav>`;
+  $('#menu').innerHTML = dhead(t('menu')) + `<form class="find" role="search">${icon(I.find)}<input id="q-menu" maxlength="60" type="search" autocomplete="off" value="${esc(S.q)}" placeholder="${t('search')}" aria-label="${t('search')}"></form><nav>${[['match', w('help')], ...CATS.map(c => ['cat-' + c.id, tx(c.n)]), ['shop', t('all')], ['miswak', w('story')]].map(([h, n]) => `<a href="#${h}">${n}</a>`).join('')}</nav><nav>${['wishlist', 'ordering', 'about', 'contact'].map(k => `<a href="#${k}">${t(k === 'wishlist' ? 'wish' : k)}</a>`).join('')}</nav>`;
 }
 /* Full product texts live in t-<language>.js and load when that language is picked */
 const got = { en: 1 };
