@@ -80,13 +80,31 @@ function home() {
 }
 const crumb = (...a) => `<nav class="crumb" aria-label="Breadcrumb"><a href="#home">${t('home')}</a>${a.map(x => ` / ${x[0] === '<' ? x : `<span>${x}</span>`}`).join('')}</nav>`;
 
-let curCat = '', curPt = '', onPt = 'sunny';
-/* Dots on the photo and one card. A tap on a dot moves the card there; the card opens the products. */
+let curCat = '', curPt = '';
+/* The photo itself is the menu: a finger (or mouse) over the hair, face, neck or shoulders brings up the products for that spot. */
+let onPt = '';
+const ptXY = a => narrow.matches ? [a[3], a[4]] : [a[1], a[2]];
 function drawPts() {
-  const [k, x, y, mx, my] = POINTS.find(a => a[0] === onPt), l = ptOf(k), m = narrow.matches;
-  $('#pts').innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M${m ? mx : x} ${m ? my : y}L${m ? mx : 88} ${m ? 80 : 60}"/></svg>${POINTS.map(a => `<button class="dot" data-a="pt" data-v="${a[0]}" aria-pressed="${a[0] === k}" aria-label="${esc(w(a[0]))}"></button>`).join('')}<a class="tag" href="#for-${k}" aria-live="polite"><b>${w(k)}</b><small>${t('count')}: ${l.length}</small><span>${l.slice(0, 3).map(p => `<img src="${p.photos[0]}" alt="">`).join('')}</span></a>`;
-  $('#pts').querySelectorAll('.dot').forEach((b, i) => { b.style.left = POINTS[i][m ? 3 : 1] + '%'; b.style.top = POINTS[i][m ? 4 : 2] + '%'; });
+  $('#pts').innerHTML = `<i id="glow" aria-hidden="true"></i><div id="girl" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="${POINTS.length}" aria-label="${esc(w('drag'))}"></div><div id="give"></div>`; drawGive();
 }
+function drawGive() {
+  const l = onPt ? ptOf(onPt) : [], i = POINTS.findIndex(a => a[0] === onPt);
+  $('#give').innerHTML = onPt ? `<div class="bub">${l.slice(0, 3).map(p => `<a href="#p-${p.id}" aria-label="${esc(p.name)}"><img src="${p.photos[0]}" alt=""></a>`).join('')}</div><a class="all" href="#for-${onPt}"><b>${w(onPt)}</b><small>${t('count')}: ${l.length}</small></a>` : `<p>${w('drag')}</p>`;
+  $('#girl').setAttribute('aria-valuenow', i + 1); $('#girl').setAttribute('aria-valuetext', onPt ? w(onPt) : w('drag'));
+}
+function glow(x, y) { const g = $('#glow'); g.style.left = x + '%'; g.style.top = y + '%'; g.classList.add('on'); }
+const spot = k => { if (k !== onPt) { onPt = k; drawGive(); } };
+function touchAt(e) {
+  const r = $('#pts').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  glow(x / r.width * 100, y / r.height * 100);
+  spot(POINTS.map(a => { const [px, py] = ptXY(a); return [Math.hypot(px * r.width / 100 - x, py * r.height / 100 - y), a[0]]; }).sort((a, b) => a[0] - b[0])[0][1]);
+}
+let from = null;
+$('#pts').addEventListener('pointerdown', e => { if (e.target.id === 'girl') { from = [e.clientY, e.timeStamp]; touchAt(e); } });
+$('#pts').addEventListener('pointermove', e => { if (e.target.id === 'girl') touchAt(e); });
+/* a quick upward flick on the photo still scrolls the page */
+$('#pts').addEventListener('pointerup', e => { if (from && e.pointerType !== 'mouse') { const d = from[0] - e.clientY; if (Math.abs(d) > 70 && e.timeStamp - from[1] < 260) scrollBy({ top: d * 3, behavior: 'smooth' }); } from = null; });
+$('#pts').addEventListener('keydown', e => { const s = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!s || e.target.id !== 'girl') return; e.preventDefault(); const n = POINTS.length, i = POINTS.findIndex(a => a[0] === onPt), a = POINTS[i < 0 ? 0 : (i + s + n) % n]; spot(a[0]); glow(...ptXY(a)); });
 function results() {
   const q = S.q.trim().toLowerCase();
   let l = PRODUCTS.filter(p => (!curCat || p.cats.includes(curCat)) && (!curPt || ptOf(curPt).includes(p)) && (!q || [p.name, tx(p.d), tx(p.k), ...p.cats.map(c => tx(cat(c).n))].join(' ').toLowerCase().includes(q)));
@@ -212,7 +230,6 @@ let tm; const toast = s => { $('#toast').innerHTML = `${s}<button data-a="cart">
 const put = (k, n) => { S.cart[k] = (S.cart[k] || 0) + n; save(); counts(); toast(t('added')); };
 const slideTo = (el, i) => el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
 const A = {
-  pt(b) { onPt = b.dataset.v; drawPts(); $(`.dot[data-v="${onPt}"]`).focus({ preventScroll: true }); },
   take(b) { put(b.dataset.id, 1); },
   play(b) { const x = b.closest('.vb'), f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${x.dataset.y}?autoplay=1&playsinline=1&rel=0&cc_load_policy=1&hl=${S.lang}&cc_lang_pref=${S.lang}`; f.title = 'YouTube'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; x.replaceChildren(f); },
   start(b) { startCat = b.dataset.v; startRow(); },

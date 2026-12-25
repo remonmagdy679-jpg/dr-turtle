@@ -123,6 +123,7 @@ const W = {
  "no1": ["Not your wallet.", "Nicht deinen Geldbeutel.", "Non il tuo portafoglio.", "Nie twój portfel.", "Ne vaši peněženku.", "Niet je portemonnee.", "А не ваш кошелёк.", "А не ваш гаманець."],
  "say": ["Care for your skin, hair and teeth. Clear prices, honest advice, and “no, thank you” is a perfectly good answer.", "Pflege für Haut, Haare und Zähne. Klare Preise, ehrlicher Rat, und „Nein, danke“ ist völlig in Ordnung.", "Cura per pelle, capelli e denti. Prezzi chiari, consigli sinceri, e un «no, grazie» va benissimo.", "Pielęgnacja skóry, włosów i zębów. Jasne ceny, szczera rada, a „nie, dziękuję” też jest w porządku.", "Péče o pleť, vlasy a zuby. Jasné ceny, upřímná rada a „ne, děkuji“ je úplně v pořádku.", "Verzorging voor huid, haar en tanden. Duidelijke prijzen, eerlijk advies, en ‘nee, dank je’ is helemaal prima.", "Уход за кожей, волосами и зубами. Понятные цены, честный совет, а «нет, спасибо» тоже хороший ответ.", "Догляд за шкірою, волоссям і зубами. Зрозумілі ціни, чесна порада, а «ні, дякую» теж гарна відповідь."],
  "jl": ["Just looking", "Ich schaue nur", "Do solo un’occhiata", "Tylko oglądam", "Jen se dívám", "Ik kijk even rond", "Я просто смотрю", "Я просто дивлюся"],
+ "drag": ["Run your finger over the photo", "Fahr mit dem Finger über das Foto", "Passa il dito sulla foto", "Przesuń palcem po zdjęciu", "Přejeďte prstem po fotce", "Ga met je vinger over de foto", "Проведите пальцем по фото", "Проведіть пальцем по фото"],
  "pool": ["After the pool", "Nach dem Pool", "Dopo la piscina", "Po basenie", "Po bazénu", "Na het zwembad", "После бассейна", "Після басейну"],
  "clean": ["Sunscreen still on your face", "Noch Sonnencreme im Gesicht", "Ancora crema solare sul viso", "Krem z filtrem wciąż na twarzy", "Opalovací krém pořád na obličeji", "Nog zonnebrand op je gezicht", "Крем от солнца ещё на лице", "Сонцезахисний крем ще на обличчі"],
  "tight": ["Your face feels tight", "Dein Gesicht spannt", "La pelle del viso tira", "Skóra twarzy jest ściągnięta", "Pleť na obličeji je napjatá", "Je gezicht voelt strak", "Кожу лица стягивает", "Шкіру обличчя стягує"],
@@ -168,7 +169,7 @@ const PAIR = {
  "gifts-ggold": [["cleo-amp-gold", "c39"], ["queen-collagen", "c40"]]
 };
 
-/* The points on the cover: [text, wide x y, phone x y (percent of the photo), products]. Every product hangs on at least one point. */
+/* The spots a finger can find on the cover photo: [text, wide x y, phone x y (percent of the photo), products]. Every product hangs on at least one point. */
 const POINTS = [
   ['pool', 64.8, 14, 50, 21, /^(vatika|eva)-(shampoo|conditioner)|gold-shampoo/],
   ['salt', 58.6, 50, 29, 62, p => p.cats.includes('hair') && !/shampoo|conditioner/.test(p.id)],
