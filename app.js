@@ -63,14 +63,14 @@ let startCat = 'face';
 /* The longer line decides the size, so the sentence fills its side in every language */
 const narrow = matchMedia('(max-width:760px),(max-aspect-ratio:11/10)');
 const fitHead = () => { const h = $('#say'); h.style.fontSize = ''; if (!h.clientWidth) return; const f = parseFloat(getComputedStyle(h).fontSize), x = Math.max(...[...h.children].map(e => e.offsetWidth)); h.style.fontSize = Math.min(f * h.clientWidth / x, innerWidth * (narrow.matches ? .15 : .074)) + 'px'; };
-document.fonts?.ready.then(() => fitHead()); addEventListener('resize', fitHead);
+document.fonts?.ready.then(() => fitHead()); addEventListener('resize', fitHead); narrow.addEventListener('change', () => drawPts());
 /* one product per answer first, so the row shows the same picks as the questions */
 const picks = c => [...new Set(Object.entries(PAIR).filter(([k]) => k.startsWith(c + '-')).flatMap(([, r]) => r.slice(0, 2).map(x => x[0])))].map(byId);
 const startRow = () => { $('#row').innerHTML = rail(picks(startCat)); document.querySelectorAll('#tb button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === startCat)); };
 function home() {
   document.querySelectorAll('[data-w]').forEach(e => e.textContent = w(e.dataset.w));
   document.querySelectorAll('[data-c]').forEach(e => e.textContent = tx(cat(e.dataset.c).n));
-  fitHead();
+  fitHead(); drawPts();
   $('#sec-story').innerHTML = `<div class="st"><h2>${w('storyT')}</h2><p>${w('storyP')}</p></div><ul class="vow">${[1, 2, 3].map(i => `<li><h3>${w('v' + i)}</h3><p>${w(`v${i}p`)}</p></li>`).join('')}</ul>`;
   $('#sec-ask').innerHTML = `<div><h2>${w('h')}</h2><p>${w('heroP')}</p></div><div>${askList(Object.keys(Q).map(k => [`#match-${k}`, w(Q[k][0]), cimg(k)]))}<a class="lk" href="#shop">${w('look')}</a></div>`;
   $('#sec-start').innerHTML = `<div class="hd"><h2>${w('start')}</h2><div class="tb" id="tb">${CATS.map(c => `<button data-a="start" data-v="${c.id}">${tx(c.n)}</button>`).join('')}</div></div><div id="row"></div>${note()}<p class="mt20"><a class="btn line" href="#shop">${t('viewAll')}</a></p>`; startRow();
@@ -80,10 +80,16 @@ function home() {
 }
 const crumb = (...a) => `<nav class="crumb" aria-label="Breadcrumb"><a href="#home">${t('home')}</a>${a.map(x => ` / ${x[0] === '<' ? x : `<span>${x}</span>`}`).join('')}</nav>`;
 
-let curCat = '';
+let curCat = '', curPt = '', onPt = 'sunny';
+/* Dots on the photo and one card. A tap on a dot moves the card there; the card opens the products. */
+function drawPts() {
+  const [k, x, y, mx, my] = POINTS.find(a => a[0] === onPt), l = ptOf(k), m = narrow.matches;
+  $('#pts').innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M${m ? mx : x} ${m ? my : y}L${m ? mx : 88} ${m ? 80 : 60}"/></svg>${POINTS.map(a => `<button class="dot" data-a="pt" data-v="${a[0]}" aria-pressed="${a[0] === k}" aria-label="${esc(w(a[0]))}"></button>`).join('')}<a class="tag" href="#for-${k}" aria-live="polite"><b>${w(k)}</b><small>${t('count')}: ${l.length}</small><span>${l.slice(0, 3).map(p => `<img src="${p.photos[0]}" alt="">`).join('')}</span></a>`;
+  $('#pts').querySelectorAll('.dot').forEach((b, i) => { b.style.left = POINTS[i][m ? 3 : 1] + '%'; b.style.top = POINTS[i][m ? 4 : 2] + '%'; });
+}
 function results() {
   const q = S.q.trim().toLowerCase();
-  let l = PRODUCTS.filter(p => (!curCat || p.cats.includes(curCat)) && (!q || [p.name, tx(p.d), tx(p.k), ...p.cats.map(c => tx(cat(c).n))].join(' ').toLowerCase().includes(q)));
+  let l = PRODUCTS.filter(p => (!curCat || p.cats.includes(curCat)) && (!curPt || ptOf(curPt).includes(p)) && (!q || [p.name, tx(p.d), tx(p.k), ...p.cats.map(c => tx(cat(c).n))].join(' ').toLowerCase().includes(q)));
   const f = { s1: (a, b) => a.price - b.price, s2: (a, b) => b.price - a.price, s3: (a, b) => a.name.localeCompare(b.name) }[S.sort]; if (f) l = [...l].sort(f);
   $('#res').innerHTML = l.length ? `<div class="grid">${l.map(card).join('')}</div>${note()}` : `<div class="none"><p>${t('none')}</p><button class="btn" data-a="clear">${t('clear')}</button></div>`;
   $('#cnt').textContent = `${t('count')}: ${l.length}`;
@@ -107,8 +113,9 @@ function video(id) {
   return `<section class="vd" id="film-${id}"><h2>${vtx(mis ? 'about' : brand ? 'film' : 'title')}</h2><div class="vb" data-y="${y}"><a href="https://www.youtube.com/watch?v=${y}" target="_blank" rel="noopener" data-a="play" class="${mis ? 'wide' : ''}"><img src="${img}" alt="" loading="lazy"><i class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg></i><span><bdi>${esc(by)}</bdi>${k === S.lang || !VT[k] ? '' : `<small>${vtx(k)}</small>`}</span></a></div><p class="src">${vtx(brand ? 'brand' : 'note')}</p></section>`;
 }
 const V = {
+  for(k) { const r = V.shop(); curPt = k; return [w(k), r[1].replaceAll(t('all'), w(k)).replace('<div class="tools">', `<div class="tb pt">${POINTS.map(a => `<a href="#for-${a[0]}"${a[0] === k ? ' aria-current="page"' : ''}>${w(a[0])}</a>`).join('')}</div><div class="tools">`)]; },
   shop(c) {
-    curCat = c || '';
+    curCat = c || ''; curPt = '';
     const nm = c ? tx(cat(c).n) : t('all');
     setTimeout(results);
     return [nm, `${crumb(nm)}<h1>${nm}</h1><div class="tools"><form class="find" role="search">${icon(I.find)}<input id="q-shop" maxlength="60" type="search" autocomplete="off" value="${esc(S.q)}" placeholder="${t('search')}" aria-label="${t('search')}"></form><label>${t('sort')} <select id="sort">${['s0', 's1', 's2', 's3'].map(k => `<option value="${k}" ${S.sort === k ? 'selected' : ''}>${t(k)}</option>`).join('')}</select></label><span id="cnt" role="status"></span></div><div id="res"></div>`];
@@ -187,16 +194,17 @@ function chrome() {
 }
 function route(first) {
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
-  const [h, film] = location.hash.slice(1).split('~'), m = h.match(/^(p|cat|match)-(.+)$/), isHome = !h || h === 'home' || (!m && !Object.hasOwn(V, h));
+  const [h, film] = location.hash.slice(1).split('~'), m = h.match(/^(p|cat|match|for)-(.+)$/), isHome = !h || h === 'home' || (!m && !Object.hasOwn(V, h));
   document.body.classList.toggle('at-home', isHome); $('#home').hidden = !isHome; $('#view').hidden = isHome;
   if (isHome) { home(); document.title = 'Dr. Turtle'; }
   else {
-    const [title, html, wide = '', head = ''] = m ? (m[1] === 'cat' ? V.shop(cat(m[2]) ? m[2] : '') : V[m[1]](m[2])) : V[h]();
+    const [title, html, wide = '', head = ''] = m ? (m[1] === 'cat' ? V.shop(cat(m[2]) ? m[2] : '') : (m[1] === 'for' && !POINTS.some(a => a[0] === m[2]) ? V.shop() : V[m[1]](m[2]))) : V[h]();
     $('#view').innerHTML = `${head}${html ? `<div class="page">${html}</div>` : ''}${wide}`; document.title = `${title} | Dr. Turtle`;
   }
   const at = m && m[1] === 'p' && byId(m[2]) ? 'cat-' + byId(m[2]).cats[0] : h;
   document.querySelectorAll('#top a').forEach(a => { const on = a.getAttribute('href') === '#' + at; on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); if (on) $('#top').scrollLeft = a.offsetLeft - innerWidth / 2 + a.offsetWidth / 2; });
   $('#fab').hidden = /^match/.test(h); $('#foot').classList.toggle('q', /^match/.test(h)); counts();
+  document.querySelector('.pt [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   const f = film && document.querySelector('.vd'); if (f) return scrollTo(0, f.getBoundingClientRect().top + scrollY - 90);
   if (first !== true) { scrollTo(0, 0); $('#main').focus({ preventScroll: true }); }
 }
@@ -204,6 +212,7 @@ let tm; const toast = s => { $('#toast').innerHTML = `${s}<button data-a="cart">
 const put = (k, n) => { S.cart[k] = (S.cart[k] || 0) + n; save(); counts(); toast(t('added')); };
 const slideTo = (el, i) => el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
 const A = {
+  pt(b) { onPt = b.dataset.v; drawPts(); $(`.dot[data-v="${onPt}"]`).focus({ preventScroll: true }); },
   take(b) { put(b.dataset.id, 1); },
   play(b) { const x = b.closest('.vb'), f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${x.dataset.y}?autoplay=1&playsinline=1&rel=0&cc_load_policy=1&hl=${S.lang}&cc_lang_pref=${S.lang}`; f.title = 'YouTube'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; x.replaceChildren(f); },
   start(b) { startCat = b.dataset.v; startRow(); },

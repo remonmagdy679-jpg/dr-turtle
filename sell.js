@@ -123,6 +123,14 @@ const W = {
  "no1": ["Not your wallet.", "Nicht deinen Geldbeutel.", "Non il tuo portafoglio.", "Nie twój portfel.", "Ne vaši peněženku.", "Niet je portemonnee.", "А не ваш кошелёк.", "А не ваш гаманець."],
  "say": ["Care for your skin, hair and teeth. Clear prices, honest advice, and “no, thank you” is a perfectly good answer.", "Pflege für Haut, Haare und Zähne. Klare Preise, ehrlicher Rat, und „Nein, danke“ ist völlig in Ordnung.", "Cura per pelle, capelli e denti. Prezzi chiari, consigli sinceri, e un «no, grazie» va benissimo.", "Pielęgnacja skóry, włosów i zębów. Jasne ceny, szczera rada, a „nie, dziękuję” też jest w porządku.", "Péče o pleť, vlasy a zuby. Jasné ceny, upřímná rada a „ne, děkuji“ je úplně v pořádku.", "Verzorging voor huid, haar en tanden. Duidelijke prijzen, eerlijk advies, en ‘nee, dank je’ is helemaal prima.", "Уход за кожей, волосами и зубами. Понятные цены, честный совет, а «нет, спасибо» тоже хороший ответ.", "Догляд за шкірою, волоссям і зубами. Зрозумілі ціни, чесна порада, а «ні, дякую» теж гарна відповідь."],
  "jl": ["Just looking", "Ich schaue nur", "Do solo un’occhiata", "Tylko oglądam", "Jen se dívám", "Ik kijk even rond", "Я просто смотрю", "Я просто дивлюся"],
+ "pool": ["After the pool", "Nach dem Pool", "Dopo la piscina", "Po basenie", "Po bazénu", "Na het zwembad", "После бассейна", "Після басейну"],
+ "clean": ["Sunscreen still on your face", "Noch Sonnencreme im Gesicht", "Ancora crema solare sul viso", "Krem z filtrem wciąż na twarzy", "Opalovací krém pořád na obličeji", "Nog zonnebrand op je gezicht", "Крем от солнца ещё на лице", "Сонцезахисний крем ще на обличчі"],
+ "tight": ["Your face feels tight", "Dein Gesicht spannt", "La pelle del viso tira", "Skóra twarzy jest ściągnięta", "Pleť na obličeji je napjatá", "Je gezicht voelt strak", "Кожу лица стягивает", "Шкіру обличчя стягує"],
+ "laugh": ["Fine lines from laughing", "Fältchen vom Lachen", "Piccole rughe da sorriso", "Drobne zmarszczki od śmiechu", "Jemné vrásky od smíchu", "Fijne lachlijntjes", "Мелкие морщинки от смеха", "Дрібні зморшки від сміху"],
+ "smile": ["Coffee, tea and your smile", "Kaffee, Tee und dein Lächeln", "Caffè, tè e il tuo sorriso", "Kawa, herbata i twój uśmiech", "Káva, čaj a váš úsměv", "Koffie, thee en je glimlach", "Кофе, чай и ваша улыбка", "Кава, чай і ваша усмішка"],
+ "neck": ["The neck is easy to forget", "Den Hals vergisst man leicht", "Il collo si dimentica sempre", "O szyi łatwo zapomnieć", "Na krk se snadno zapomíná", "De hals vergeet je snel", "О шее легко забыть", "Про шию легко забути"],
+ "scent": ["A scent to take home", "Ein Duft für zu Hause", "Un profumo da portare a casa", "Zapach, który zabierzesz do domu", "Vůně, kterou si odvezete domů", "Een geur voor thuis", "Аромат, который увезёте домой", "Аромат, який заберете додому"],
+ "hands": ["Dry hands from sun and sea", "Trockene Hände von Sonne und Meer", "Mani secche per sole e mare", "Suche dłonie od słońca i morza", "Suché ruce od slunce a moře", "Droge handen van zon en zee", "Сухие руки после солнца и моря", "Сухі руки після сонця й моря"],
  "salt": ["Salt in your hair", "Salz im Haar", "Sale nei capelli", "Sól we włosach", "Sůl ve vlasech", "Zout in je haar", "Соль в волосах", "Сіль у волоссі"],
  "sunny": ["Sun on your shoulders", "Sonne auf den Schultern", "Sole sulle spalle", "Słońce na ramionach", "Slunce na ramenou", "Zon op je schouders", "Солнце на плечах", "Сонце на плечах"],
  "storyT": ["Where the sentence comes from", "Woher dieser Satz kommt", "Da dove viene questa frase", "Skąd wzięło się to zdanie", "Odkud ta věta je", "Waar deze zin vandaan komt", "Откуда эта фраза", "Звідки ця фраза"],
@@ -159,3 +167,18 @@ const PAIR = {
  "gifts-gsea": [["orgakera-red-sea-mask", "c37"], ["miswak-cleopatra", "c38"]],
  "gifts-ggold": [["cleo-amp-gold", "c39"], ["queen-collagen", "c40"]]
 };
+
+/* The points on the cover: [text, wide x y, phone x y (percent of the photo), products]. Every product hangs on at least one point. */
+const POINTS = [
+  ['pool', 64.8, 14, 50, 21, /^(vatika|eva)-(shampoo|conditioner)|gold-shampoo/],
+  ['salt', 58.6, 50, 29, 62, p => p.cats.includes('hair') && !/shampoo|conditioner/.test(p.id)],
+  ['clean', 69.5, 19, 53, 34, /^eva-.*(acne|(honey|glycerin|hyaluronic|vitamin-c)-wash)|orgakera-.*-mask/],
+  ['laugh', 74.4, 35.5, 63, 50, /24k|retinol|amp-gold|amp-marine|collagen-(anti|fine|deep|serum|cream|ampoules)|cleopatra-collagen/],
+  ['tight', 66, 37, 41, 53, /hyaluronic-day|cleopatra-hyaluronic|amp-(hyal|vit)|niacinamide|soft-aloe|yogurt|red-sea-cream|queen-collagen/],
+  ['smile', 72.2, 41.5, 57, 60.5, /^miswak/],
+  ['neck', 69.3, 52.5, 52.5, 69.5, p => p.long.en.det.area === 'Face and neck'],
+  ['sunny', 79.2, 48.5, 74, 65, /lotion|soft-aloe|yogurt|eva-(honey|glycerin)$/],
+  ['scent', 63.2, 55, 38, 73.5, /makhmaria|deodorant|shower|passion/],
+  ['hands', 74.5, 84, 85, 75, /hand|eva-(honey|glycerin)$|nail/]
+];
+const ptOf = k => { const x = POINTS.find(a => a[0] === k), f = x[5]; return PRODUCTS.filter(p => typeof f === 'function' ? f(p) : f.test(p.id)); };
