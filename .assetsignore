@@ -1,9 +1,0 @@
-.git
-.wrangler
-node_modules
-.assetsignore
-.nojekyll
-.gitignore
-README.md
-LICENSE
-wrangler.jsonc

@@ -3,6 +3,10 @@
 PRODUCTS.splice(0, PRODUCTS.length, ...PRODUCTS.filter(p => p.long));
 CATS.splice(0, CATS.length, ...CATS.filter(c => PRODUCTS.some(p => p.cats.includes(c.id))));
 for (const p of PRODUCTS) p.cats = p.cats.filter(x => CATS.some(c => c.id === x));
+/* build/build.py packs the live site: one language per guest, small pictures. Without it the page runs from the source files. */
+const packed = typeof PACK !== 'undefined';
+const grow = (a, b) => { for (const k in b) if (b[k] && typeof b[k] === 'object' && a[k]) grow(a[k], b[k]); else a[k] = b[k]; };
+if (packed) grow(BASE, PACK.data);
 const $ = s => document.querySelector(s), KEY = 'drcorner-shop';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const S = { cart: {}, wish: [], lang: LANGS.includes((navigator.language || '').slice(0, 2)) ? navigator.language.slice(0, 2) : 'en', cur: 'EUR', name: '', room: '', q: '', sort: 's0' };
@@ -28,7 +32,11 @@ const I = { heart: '<path d="M12 20S4 15 4 9a4.300 4.300 0 0 1 8-2 4.300 4.300 0
 const byId = id => PRODUCTS.find(p => p.id === id);
 const waIcon = $('#fab').innerHTML, wa = text => `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(text)}`;
 
-const visual = p => `<img src="${p.photos[0]}" alt="${esc(p.name)}" width="640" height="640" loading="lazy">`;
+/* the phone picks the smallest picture that still looks sharp */
+const pic = (src, sizes) => packed ? `src="${src}-${src.includes('tree') ? 800 : 640}.webp" srcset="${(src.includes('tree') ? [800, 1500] : [160, 320, 640, 900]).map(n => `${src}-${n}.webp ${n}w`).join(', ')}" sizes="${sizes}"` : `src="${src}"`;
+const BUB = '(max-width:760px) 53px, 106px';
+const TREE = packed ? PACK.tree : ['img/miswak-tree.jpg', 'img/miswak-tree-m.jpg'];
+const visual = (p, sizes = '(max-width:760px) 46vw, 260px') => `<img ${pic(p.photos[0], sizes)} alt="${esc(p.name)}" width="640" height="640" loading="lazy" decoding="async">`;
 const price = p => p.pick ? money(p.price) : p.sizes ? `${money(Math.min(...p.sizes.map(s => s[1])))} – ${money(Math.max(...p.sizes.map(s => s[1])))}` : (p.was ? `<del>${money(p.was)}</del>` : '') + money(p.price);
 const step = (n, a, d = '') => `<div class="step"><button type="button" data-a="${a}" data-v="-1" ${d} aria-label="${t('less')}">−</button><output>${n}</output><button type="button" data-a="${a}" data-v="1" ${d} aria-label="${t('more')}">+</button></div>`;
 const take = (p, k = 'add') => p.sizes ? `<a class="btn" href="#p-${p.id}">${w(p.pick || 'size')}</a>` : `<button class="btn" data-a="take" data-id="${p.id}">${k === 'add' ? t('add') : w(k)}</button>`;
@@ -40,7 +48,7 @@ const waBtn = (text, label, cls = '') => `<a class="btn wa ${cls}" target="_blan
 
 /* Help me choose: sell.js holds the questions, the pairs and the texts */
 const arrow = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${I.r}</svg>`, cimg = c => byId(CI[c]).photos[0];
-const askList = items => `<ul class="ans">${items.map(([href, label, img]) => `<li><a href="${href}">${img ? `<img src="${img}" alt="" width="54" height="54">` : ''}<span>${label}</span>${arrow}</a></li>`).join('')}</ul>`;
+const askList = items => `<ul class="ans">${items.map(([href, label, img]) => `<li><a href="${href}">${img ? `<img ${pic(img, '53px')} alt="" width="54" height="54" loading="lazy">` : ''}<span>${label}</span>${arrow}</a></li>`).join('')}</ul>`;
 const quiz = (n, h, back, list, foot) => `<section class="qz"><div class="pg"><i class="p${n}"></i></div><div class="in"><div class="qm"><span>${w('of', { n })}</span>${back}</div><h1>${h}</h1>${list}${foot}</div></section>`;
 const pairOf = id => Object.entries(PAIR).find(([, r]) => r[0][0] === id || r[1][0] === id);
 const what = p => { const L = longOf(p); return L ? [L.det.size, ...L.feat].filter((x, i, a) => x && (!i || !x.startsWith(a[0]))).slice(0, 3) : []; };
@@ -76,7 +84,7 @@ function home() {
   $('#sec-start').innerHTML = `<div class="hd"><h2>${w('start')}</h2><div class="tb" id="tb">${CATS.map(c => `<button data-a="start" data-v="${c.id}">${tx(c.n)}</button>`).join('')}</div></div><div id="row"></div>${note()}<p class="mt20"><a class="btn line" href="#shop">${t('viewAll')}</a></p>`; startRow();
   const vs = Object.entries(VIDEOS).filter(([id]) => id !== 'miswak' && byId(id)).map(([id, v]) => [id, [S.lang, 'en'].find(l => v[l]), v]).filter(x => x[1]).sort((a, b) => !!a[2][a[1]][2] - !!b[2][b[1]][2] || (b[1] === S.lang) - (a[1] === S.lang)).slice(0, 8);
   $('#sec-watch').innerHTML = `<div class="hd"><h2>${w('watch')}</h2></div><div class="rail" tabindex="0">${vs.map(([id, l, v]) => `<a class="wt" href="#p-${id}~film"><span class="pic">${visual(byId(id))}<i class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg></i></span><b>${esc(byId(id).name)}<small><bdi>${esc(v[l][1])}</bdi></small></b></a>`).join('')}</div>`; $('#sec-watch').hidden = !vs.length;
-  $('#sec-mis').innerHTML = `<img src="img/miswak-tree.jpg" alt="" loading="lazy"><div><h2>${t('h2')}</h2><p>${t('h2p')}</p><a class="btn" href="#miswak">${t('mwBtn')}</a></div>`;
+  $('#sec-mis').innerHTML = `<img ${pic(TREE[0], '100vw')} alt="" loading="lazy"><div><h2>${t('h2')}</h2><p>${t('h2p')}</p><a class="btn" href="#miswak">${t('mwBtn')}</a></div>`;
 }
 const crumb = (...a) => `<nav class="crumb" aria-label="Breadcrumb"><a href="#home">${t('home')}</a>${a.map(x => ` / ${x[0] === '<' ? x : `<span>${x}</span>`}`).join('')}</nav>`;
 
@@ -89,7 +97,7 @@ function drawPts() {
 }
 function drawGive() {
   const l = onPt ? ptOf(onPt) : [], i = POINTS.findIndex(a => a[0] === onPt);
-  $('#give').innerHTML = onPt ? `<div class="bub">${l.slice(0, 3).map(p => `<a href="#p-${p.id}" aria-label="${esc(p.name)}"><img src="${p.photos[0]}" alt=""></a>`).join('')}</div><a class="all" href="#for-${onPt}"><b>${w(onPt)}</b><small>${t('count')}: ${l.length}</small></a>` : `<p>${w('drag')}</p>`;
+  $('#give').innerHTML = onPt ? `<div class="bub">${l.slice(0, 3).map(p => `<a href="#p-${p.id}" aria-label="${esc(p.name)}"><img ${pic(p.photos[0], BUB)} alt=""></a>`).join('')}</div><a class="all" href="#for-${onPt}"><b>${w(onPt)}</b><small>${t('count')}: ${l.length}</small></a>` : `<p>${w('drag')}</p>`;
   $('#girl').setAttribute('aria-valuenow', i + 1); $('#girl').setAttribute('aria-valuetext', onPt ? w(onPt) : w('drag'));
 }
 function glow(x, y) { const g = $('#glow'); g.style.left = x + '%'; g.style.top = y + '%'; g.classList.add('on'); }
@@ -112,7 +120,7 @@ function results() {
   $('#res').innerHTML = l.length ? `<div class="grid">${l.map(card).join('')}</div>${note()}` : `<div class="none"><p>${t('none')}</p><button class="btn" data-a="clear">${t('clear')}</button></div>`;
   $('#cnt').textContent = `${t('count')}: ${l.length}`;
 }
-const longOf = p => p.long && (p.long[S.lang] || p.long.en), tabsOf = p => longOf(p) ? ['descT', 'info', 'ordering'] : ['how', 'key', 'ordering'];
+const longOf = p => { const L = p.long && (p.long[S.lang] || p.long.en); return L && L.title ? L : null; }, tabsOf = p => longOf(p) ? ['descT', 'info', 'ordering'] : [...(p.h ? ['how'] : []), 'key', 'ordering'];
 const ul = (a, tag = 'ul') => `<${tag}>${a.map(x => `<li>${x}</li>`).join('')}</${tag}>`;
 function panel(p, k) {
   const L = longOf(p), sec = (n, h) => `<section><h3>${t(n)}</h3>${h}</section>`;
@@ -127,9 +135,10 @@ const canEmbed = !/claude|anthropic/.test(location.hostname);
 const vtx = k => VT[k][LANGS.indexOf(S.lang)] || VT[k][0];
 function video(id) {
   const mis = id === 'miswak', v = VIDEOS[id]; if (!v) return '';
-  const k = [S.lang, 'en', ...Object.keys(v)].find(x => v[x]), [y, by, brand] = v[k], img = mis ? 'img/miswak-tree-m.jpg' : byId(id).photos[0];
-  return `<section class="vd" id="film-${id}"><h2>${vtx(mis ? 'about' : brand ? 'film' : 'title')}</h2><div class="vb" data-y="${y}"><a href="https://www.youtube.com/watch?v=${y}" target="_blank" rel="noopener" data-a="play" class="${mis ? 'wide' : ''}"><img src="${img}" alt="" loading="lazy"><i class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg></i><span><bdi>${esc(by)}</bdi>${k === S.lang || !VT[k] ? '' : `<small>${vtx(k)}</small>`}</span></a></div><p class="src">${vtx(brand ? 'brand' : 'note')}</p></section>`;
+  const k = [S.lang, 'en', ...Object.keys(v)].find(x => v[x]), [y, by, brand] = v[k], img = mis ? TREE[1] : byId(id).photos[0];
+  return `<section class="vd" id="film-${id}"><h2>${vtx(mis ? 'about' : brand ? 'film' : 'title')}</h2><div class="vb" data-y="${y}"><a href="https://www.youtube.com/watch?v=${y}" target="_blank" rel="noopener" data-a="play" class="${mis ? 'wide' : ''}"><img ${pic(img, '(max-width:860px) 92vw, 820px')} alt="" loading="lazy"><i class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg></i><span><bdi>${esc(by)}</bdi>${k === S.lang || !VT[k] ? '' : `<small>${vtx(k)}</small>`}</span></a></div><p class="src">${vtx(brand ? 'brand' : 'note')}</p></section>`;
 }
+const tabs = p => `<div role="tablist">${tabsOf(p).map((k, i) => `<button role="tab" id="t-${k}" aria-controls="tp" aria-selected="${!i}" data-a="tab" data-v="${k}" data-id="${p.id}">${t(k)}</button>`).join('')}</div><div role="tabpanel" id="tp">${panel(p, tabsOf(p)[0])}</div>`;
 const V = {
   for(k) { const r = V.shop(); curPt = k; return [w(k), r[1].replaceAll(t('all'), w(k)).replace('<div class="tools">', `<div class="tb pt">${POINTS.map(a => `<a href="#for-${a[0]}"${a[0] === k ? ' aria-current="page"' : ''}>${w(a[0])}</a>`).join('')}</div><div class="tools">`)]; },
   shop(c) {
@@ -140,9 +149,10 @@ const V = {
   },
   p(id) {
     const p = byId(id); if (!p) return V.shop();
+    if (!ready('x')) { const at = location.hash; part('x', () => { const e = document.querySelector('.tabs'); if (e && !e.innerHTML && location.hash === at) e.innerHTML = tabs(p); }); }
     const c = p.cats[0], x = pairOf(id), g = x && x[1][2], rel = [...new Set([...(g ? [byId(g[0])] : []), ...PRODUCTS.filter(y => y.cats[0] === c)])].filter(y => y !== p).slice(0, 8);
     return [p.name, `${crumb(`<a href="#cat-${c}">${tx(cat(c).n)}</a>`, esc(p.name))}${detail(p)}${fit(p)}
-    <div class="two2"><div class="tabs"><div role="tablist">${tabsOf(p).map((k, i) => `<button role="tab" id="t-${k}" aria-controls="tp" aria-selected="${!i}" data-a="tab" data-v="${k}" data-id="${p.id}">${t(k)}</button>`).join('')}</div><div role="tabpanel" id="tp">${panel(p, tabsOf(p)[0])}</div></div>${before(p)}</div>${video(p.id)}${p.id.startsWith('miswak') ? video('miswak') : ''}<section class="more"><h2>${t('related')}</h2>${rail(rel)}</section>`, '', `<div class="swap">${t('w3p')}</div>`];
+    <div class="two2"><div class="tabs">${ready('x') ? tabs(p) : ''}</div>${before(p)}</div>${video(p.id)}${p.id.startsWith('miswak') ? video('miswak') : ''}<section class="more"><h2>${t('related')}</h2>${rail(rel)}</section>`, '', `<div class="swap">${t('w3p')}</div>`];
   },
   match(id) {
     const [c, n] = (id || '').split('-'), q = Q[c];
@@ -152,7 +162,7 @@ const V = {
   },
   miswak() {
     const m = MW[S.lang] || MW.en, list = PRODUCTS.filter(p => p.id.startsWith('miswak'));
-    return [m.t, `${crumb(m.t)}<img class="art" src="img/miswak-tree.jpg" alt=""><h1>${m.t}</h1><p class="lead">${m.lead}</p><h2 class="mh">${m.st}</h2><ol class="tl">${m.s.map(([a, b]) => `<li><h3>${a}</h3><p>${b}</p></li>`).join('')}</ol><h2 class="mh">${m.bt}</h2><ul class="mb">${m.b.map(([a, b]) => `<li><h3>${a}</h3><p>${b}</p></li>`).join('')}</ul><p class="src">${m.src}</p>${video('miswak')}<section class="more"><h2>${m.rt}</h2>${rail(list)}</section>`];
+    return [m.t, `${crumb(m.t)}<img class="art" ${pic(TREE[0], '100vw')} alt=""><h1>${m.t}</h1><p class="lead">${m.lead}</p><h2 class="mh">${m.st}</h2><ol class="tl">${m.s.map(([a, b]) => `<li><h3>${a}</h3><p>${b}</p></li>`).join('')}</ol><h2 class="mh">${m.bt}</h2><ul class="mb">${m.b.map(([a, b]) => `<li><h3>${a}</h3><p>${b}</p></li>`).join('')}</ul><p class="src">${m.src}</p>${video('miswak')}<section class="more"><h2>${m.rt}</h2>${rail(list)}</section>`];
   },
   wishlist() { const l = PRODUCTS.filter(p => S.wish.includes(p.id)); return [t('wish'), `${crumb(t('wish'))}<h1 class="mb22">${t('wish')}</h1>${l.length ? `<div class="grid">${l.map(card).join('')}</div>` : `<div class="none"><p>${t('wishEmpty')}</p><a class="btn" href="#shop">${t('browse')}</a></div>`}`]; },
   about() { return [t('about'), `${crumb(t('about'))}<h1>${t('about')}</h1><p class="lead">${t('aboutP')}</p><ul class="mb" id="promise">${[1, 2, 3, 4].map(i => `<li><h3>${t('w' + i)}</h3><p>${t('w' + i + 'p')}</p></li>`).join('')}</ul>`]; },
@@ -167,7 +177,7 @@ function buyBox(p) {
 }
 function detail(p) {
   sel = { id: p.id, size: 0, n: 1 };
-  return `<div class="pd"><div><div class="rel"><div class="gal" tabindex="0">${p.photos.map((s, i) => `<div class="pic"><img src="${s}" alt="${i ? '' : esc(p.name)}"></div>`).join('')}</div>${heart(p)}</div><div class="th" ${p.photos.length < 2 ? 'hidden' : ''}>${p.photos.map((s, i) => `<button data-a="shot" data-v="${i}" aria-label="${i + 1} / ${p.photos.length}"><img src="${s}" alt=""></button>`).join('')}</div></div><div class="info"><h1>${esc(p.name)}</h1><div class="info" data-box="${p.id}">${buyBox(p)}</div></div></div>`;
+  return `<div class="pd"><div><div class="rel"><div class="gal" tabindex="0">${p.photos.map((s, i) => `<div class="pic"><img ${pic(s, '(max-width:760px) 100vw, 46vw')} alt="${i ? '' : esc(p.name)}"${i ? ' loading="lazy"' : ' fetchpriority="high"'}></div>`).join('')}</div>${heart(p)}</div><div class="th" ${p.photos.length < 2 ? 'hidden' : ''}>${p.photos.map((s, i) => `<button data-a="shot" data-v="${i}" aria-label="${i + 1} / ${p.photos.length}"><img ${pic(s, '80px')} alt=""></button>`).join('')}</div></div><div class="info"><h1>${esc(p.name)}</h1><div class="info" data-box="${p.id}">${buyBox(p)}</div></div></div>`;
 }
 const redraw = el => { const b = el.closest('[data-box]'); if (b) b.innerHTML = buyBox(byId(b.dataset.box)); };
 
@@ -190,7 +200,21 @@ function drawMenu() {
 }
 /* Full product texts live in t-<language>.js and load when that language is picked */
 const got = { en: 1 };
+/* Packed site: d-<language> holds the short texts, x-<language> the full product texts. Both only add to what is already here. */
+const fetched = {};
+function part(kind, done) {
+  const src = PACK[kind][S.lang]; if (fetched[src] === 2) return done();
+  if (fetched[src]) return fetched[src].push(done);
+  fetched[src] = [done];
+  const s = document.createElement('script'), end = ok => { const w = fetched[src]; fetched[src] = ok ? 2 : 0; w.forEach(f => f()); };
+  s.src = src; s.onload = () => { if (kind === 'd') grow(BASE, PACK.data); else addLong(); end(1); }; s.onerror = () => { s.remove(); end(0); };
+  document.head.append(s);
+}
+const ready = kind => !packed || fetched[PACK[kind][S.lang]] === 2;
+function addLong() { if (!PACK.long) return; for (const p of PRODUCTS) if (PACK.long[p.id]) p.long[PACK.longLang] = PACK.long[p.id]; PACK.long = 0; }
+if (packed) fetched[PACK.d[PACK.lang]] = 2;
 function texts(done) {
+  if (packed) return part('d', done);
   const L = S.lang, i = LANGS.indexOf(L); if (got[L] || i < 0) return done();
   const s = document.createElement('script'); s.src = `t-${L}.js`;
   s.onload = () => {
@@ -210,7 +234,9 @@ function chrome() {
   $('#fab').href = wa(t('helloQ') + ' '); $('#fab').setAttribute('aria-label', t('ask'));
   $('#foot').innerHTML = `<div class="fa"><h2>${t('ctaT')}</h2>${waBtn(t('helloQ') + ' ', t('ask'))}</div><nav aria-label="${t('menu')}">${['home', 'shop', 'ordering', 'about', 'contact'].map(k => `<a href="#${k}">${t(k)}</a>`).join('')}</nav><div class="fb"><select id="cur" aria-label="€ $ E£">${[['EUR', '€ EUR'], ['USD', '$ USD'], ['EGP', 'E£ EGP']].map(([k, n]) => `<option value="${k}" ${k === S.cur ? 'selected' : ''}>${n}</option>`).join('')}</select><p>${t('where')}</p><p>© ${new Date().getFullYear()} Dr. Corner</p></div>`;
 }
+let waited = 0;
 function route(first) {
+  if (packed && /^#match-/.test(location.hash) && !waited && !ready('x')) return part('x', () => { waited = 1; route(first); waited = 0; });
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
   const [h, film] = location.hash.slice(1).split('~'), m = h.match(/^(p|cat|match|for)-(.+)$/), isHome = !h || h === 'home' || (!m && !Object.hasOwn(V, h));
   document.body.classList.toggle('at-home', isHome); $('#home').hidden = !isHome; $('#view').hidden = isHome;
@@ -256,6 +282,11 @@ document.addEventListener('submit', e => { e.preventDefault(); const i = e.targe
 document.addEventListener('keydown', e => { const r = e.target.closest?.('.rail,.gal'); if (r === e.target && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); r.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * r.clientWidth * .5, behavior: 'smooth' }); } });
 addEventListener('hashchange', route);
 addEventListener('scroll', () => document.body.classList.toggle('down', scrollY > 40), { passive: true });
-const boot = d => { load(d); chrome(); route(true); if (!got[S.lang]) texts(() => { chrome(); route(true); }); };
+const boot = d => { load(d); chrome(); route(true); if (packed ? !ready('d') : !got[S.lang]) texts(() => { chrome(); route(true); }); };
+/* once the page stands, fetch what the guest is likely to open next: the product texts and the small pictures under the finger */
+if (packed) {
+  const soon = () => (window.requestIdleCallback || setTimeout)(() => part('x', () => { const n = navigator.connection; if (!n?.saveData && !/2g|3g/.test(n?.effectiveType || '')) for (const src of new Set(POINTS.flatMap(a => ptOf(a[0]).slice(0, 3).map(p => p.photos[0])))) { const i = new Image(); i.fetchPriority = 'low'; i.sizes = BUB; i.srcset = pic(src, BUB).match(/srcset="([^"]+)/)[1]; } }));
+  document.readyState === 'complete' ? soon() : addEventListener('load', soon);
+}
 const hot = window.claude?.hot; hot?.snapshot?.(() => S); hot?.ready ? hot.ready(boot) : boot(hot?.data);
 }

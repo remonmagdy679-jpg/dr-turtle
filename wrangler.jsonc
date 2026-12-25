@@ -7,6 +7,6 @@
 		{ "pattern": "www.drcorner.site/*", "zone_name": "drcorner.site" }
 	],
 	"assets": {
-		"directory": "."
+		"directory": "./dist"
 	}
 }
