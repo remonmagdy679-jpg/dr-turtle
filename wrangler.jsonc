@@ -1,6 +1,11 @@
 {
 	"name": "dr-turtle",
 	"compatibility_date": "2026-12-17",
+	"workers_dev": true,
+	"routes": [
+		{ "pattern": "drcorner.site", "custom_domain": true },
+		{ "pattern": "www.drcorner.site", "custom_domain": true }
+	],
 	"assets": {
 		"directory": "."
 	}
