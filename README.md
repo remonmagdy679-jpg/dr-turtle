@@ -1,4 +1,4 @@
-# Dr. Corner
+# Mr. Corner
 
 The live site is the `dist` folder. It is made from the source files by one command:
 
