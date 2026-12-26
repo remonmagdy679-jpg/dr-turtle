@@ -4,7 +4,7 @@
 const SHOP = {
   whatsapp: '201203822956',                       // digits only with country code, e.g. '2010xxxxxxxx'. Empty: the guest picks the chat.
   rates: { EUR: 1, USD: 1.07, EGP: 57.7 }, // checked 24 Dec 2026, change when the counter rate changes
-  offer: { pay: 50, cut: .5 },         // everything at half price once the guest really pays 50 euro or more. null = no offer
+  offer: { pay: 50, cut: .5, first: { from: 50, cut: .25 } }, // half price from 100 euro of products (nobody then pays less than 50), 25% off from 50 euro. first: null = no first step. offer: null = no offer
   sample: false,                      // shows the "sample prices" line. Set to false when the real stock is in.
   reviews: []                         // real guest reviews only: { name:'', text:'', from:'Google', stars:5 }
 };
