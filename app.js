@@ -176,7 +176,7 @@ let sel = { id: '', size: 0, n: 1 };
 const unit = p => p.sizes ? p.sizes[sel.size][1] : p.price, key = p => p.id + (p.sizes ? '|' + sel.size : '');
 function buyBox(p) {
   const u = unit(p);
-  return `<p class="price">${money(u)}</p><p>${tx(p.d)}</p>${p.sizes ? `<fieldset class="sz"><legend>${w(p.pick || 'size')}</legend>${p.sizes.map((s, i) => `<label><input type="radio" name="size" value="${i}" ${i === sel.size ? 'checked' : ''}><span>${sz(s[0])}</span></label>`).join('')}</fieldset>` : ''}<div class="act">${step(sel.n, 'sel')}<button class="btn" data-a="addsel" data-id="${p.id}">${t('add')}</button>${waBtn(orderText({ [key(p)]: sel.n }), t('orderWa'))}</div>${O ? `<a class="deal" href="#shop"><b>${O.cut * 100}%</b><span><strong>${o('of1')}</strong> ${o('of2')}<em>${o('ofp', { h: money(half(u)), u: money(u) })}</em></span></a>` : ''}<ul class="pi4">${['w1s', 'w2', 'w4'].map(k => `<li>${t(k)}</li>`).join('')}</ul>${note()}`;
+  return `<p class="price">${money(u)}</p><p>${tx(p.d)}</p>${p.sizes ? `<fieldset class="sz"><legend>${w(p.pick || 'size')}</legend>${p.sizes.map((s, i) => `<label><input type="radio" name="size" value="${i}" ${i === sel.size ? 'checked' : ''}><span>${sz(s[0])}</span></label>`).join('')}</fieldset>` : ''}<div class="act">${step(sel.n, 'sel')}<button class="btn" data-a="addsel" data-id="${p.id}">${t('add')}</button>${waBtn(orderText({ [key(p)]: sel.n }), t('orderWa'))}</div>${O ? `<a class="deal" href="#shop"><b>${O.cut * 100}%</b><span><strong>${o('of1')}</strong> ${o('of2')}<em>${o('ofp', { h: money(half(u)), u: money(u) })}</em></span></a>` : ''}<ul class="pi4">${[t('w1s'), w('np'), w('bb')].map(x => `<li>${x}</li>`).join('')}</ul>${note()}`;
 }
 function detail(p) {
   sel = { id: p.id, size: 0, n: 1 };
