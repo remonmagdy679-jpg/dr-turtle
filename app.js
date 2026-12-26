@@ -26,7 +26,10 @@ const li = () => Math.max(0, LANGS.indexOf(S.lang)), tx = a => a[li()] || a[0], 
 const CI = { face: 'eva-hyaluronic-day-gel', hair: 'vatika-argan', body: 'eva-lotion-peach', sun: 'eva-after-sun', teeth: 'miswak-original', gifts: 'cleopatra-24k-gold' };
 const money = (v, c = S.cur) => new Intl.NumberFormat(S.lang === 'en' ? 'en-GB' : S.lang, { style: 'currency', currency: c, currencyDisplay: 'narrowSymbol', minimumFractionDigits: c === 'EGP' || Number.isInteger(+(v * SHOP.rates[c]).toFixed(2)) ? 0 : 2, maximumFractionDigits: c === 'EGP' ? 0 : 2 }).format(v * SHOP.rates[c]);
 const sz = s => KINDS[s] ? KINDS[s][li()] : /uk|ru/.test(S.lang) ? s.replace(/ g$/, ' г').replace(/ ml$/, ' мл') : s;
-const cat = id => CATS.find(c => c.id === id), off = n => (SHOP.tiers.find(([q]) => n >= q) || [0, 0])[1];
+const cat = id => CATS.find(c => c.id === id);
+/* The offer: every product at half price as soon as those half prices add up to SHOP.offer.pay. */
+const O = SHOP.offer, half = v => v * (1 - O.cut), won = full => !!O && half(full) >= O.pay - .001;
+const o = (k, x) => w(k, { ...(O && { m: money(O.pay), a: money(O.pay / (1 - O.cut)) }), ...x });
 const icon = d => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const I = { heart: '<path d="M12 20S4 15 4 9a4.300 4.300 0 0 1 8-2 4.300 4.300 0 0 1 8 2c0 6-8 11-8 11z"/>', cart: '<path d="M3 4h2l2.500 11h10l2-8H6"/><circle cx="9" cy="19.500" r="1.500"/><circle cx="16" cy="19.500" r="1.500"/>', x: '<path d="M5 5l14 14M19 5L5 19"/>', ask: '<path d="M4 5h16v11H9l-5 4z"/>', eye: '<path d="M2 12s4-6.500 10-6.500S22 12 22 12s-4 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="2.800"/>', pin: '<path d="M12 21s7-6.300 7-11.500a7 7 0 0 0-14 0C5 14.700 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>', sun: '<circle cx="12" cy="12" r="4.500"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M19 5l-1.700 1.700M6.700 17.300L5 19"/>', bag: '<path d="M5 8h14l1 13H4zM8.500 8V6.500a3.500 3.500 0 0 1 7 0V8"/>', shop: '<path d="M4 10v10h16V10M3 10l2-6h14l2 6c0 3-4.500 3-4.500 0 0 3-4.500 3-4.500 0 0 3-4.500 3-4.500 0C7.500 13 3 13 3 10z"/>', home: '<path d="M4 11l8-7 8 7v9h-6v-6h-4v6H4z"/>', find: '<circle cx="11" cy="11" r="7"/><path d="M16.500 16.500L21 21"/>', l: '<path d="M15 5l-7 7 7 7"/>', r: '<path d="M9 5l7 7-7 7"/>' };
 const byId = id => PRODUCTS.find(p => p.id === id);
@@ -41,7 +44,7 @@ const price = p => p.pick ? money(p.price) : p.sizes ? `${money(Math.min(...p.si
 const step = (n, a, d = '') => `<div class="step"><button type="button" data-a="${a}" data-v="-1" ${d} aria-label="${t('less')}">−</button><output>${n}</output><button type="button" data-a="${a}" data-v="1" ${d} aria-label="${t('more')}">+</button></div>`;
 const take = (p, k = 'add') => p.sizes ? `<a class="btn" href="#p-${p.id}">${w(p.pick || 'size')}</a>` : `<button class="btn" data-a="take" data-id="${p.id}">${k === 'add' ? t('add') : w(k)}</button>`;
 const heart = p => `<button class="ib heart" data-a="wish" data-id="${p.id}" aria-pressed="${S.wish.includes(p.id)}" aria-label="${t('wish')}: ${esc(p.name)}">${icon(I.heart)}</button>`;
-const card = p => `<article class="card"><a class="pic" href="#p-${p.id}" tabindex="-1" aria-hidden="true">${visual(p)}</a>${heart(p)}<h3><a href="#p-${p.id}">${esc(p.name)}</a></h3><p class="price">${price(p)}</p>${take(p)}</article>`;
+const card = p => `<article class="card"><a class="pic" href="#p-${p.id}" tabindex="-1" aria-hidden="true">${visual(p)}</a>${heart(p)}<h3><a href="#p-${p.id}">${esc(p.name)}</a></h3><p class="price">${price(p)}${O && (!p.sizes || p.pick) ? `<small>${o('ofc', { h: money(half(p.price)) })}</small>` : ''}</p>${take(p)}</article>`;
 const rail = list => `<div class="rail" tabindex="0">${list.map(card).join('')}</div>`;
 const note = () => SHOP.sample ? `<p class="note">${w('sample')}</p>` : '';
 const waBtn = (text, label, cls = '') => `<a class="btn wa ${cls}" target="_blank" rel="noopener" href="${wa(text)}">${waIcon}${label}</a>`;
@@ -76,7 +79,7 @@ document.fonts?.ready.then(() => fitHead()); addEventListener('resize', fitHead)
 const picks = c => [...new Set(Object.entries(PAIR).filter(([k]) => k.startsWith(c + '-')).flatMap(([, r]) => r.slice(0, 2).map(x => x[0])))].map(byId);
 const startRow = () => { $('#row').innerHTML = rail(picks(startCat)); document.querySelectorAll('#tb button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === startCat)); };
 function home() {
-  document.querySelectorAll('[data-w]').forEach(e => e.textContent = w(e.dataset.w));
+  document.querySelectorAll('[data-w]').forEach(e => e.textContent = o(e.dataset.w)); $('#deal').hidden = !O;
   document.querySelectorAll('[data-c]').forEach(e => e.textContent = tx(cat(e.dataset.c).n));
   fitHead(); drawPts();
   $('#sec-story').innerHTML = `<div class="st"><h2>${w('storyT')}</h2><p>${w('storyP')}</p></div><ul class="vow">${[1, 2, 3].map(i => `<li><h3>${w('v' + i)}</h3><p>${w(`v${i}p`)}</p></li>`).join('')}</ul>`;
@@ -172,8 +175,8 @@ const V = {
 let sel = { id: '', size: 0, n: 1 };
 const unit = p => p.sizes ? p.sizes[sel.size][1] : p.price, key = p => p.id + (p.sizes ? '|' + sel.size : '');
 function buyBox(p) {
-  const u = unit(p), T2 = [...SHOP.tiers].reverse();
-  return `<p class="price">${money(u)}</p><p>${tx(p.d)}</p>${p.sizes ? `<fieldset class="sz"><legend>${w(p.pick || 'size')}</legend>${p.sizes.map((s, i) => `<label><input type="radio" name="size" value="${i}" ${i === sel.size ? 'checked' : ''}><span>${sz(s[0])}</span></label>`).join('')}</fieldset>` : ''}<div class="act">${step(sel.n, 'sel')}<button class="btn" data-a="addsel" data-id="${p.id}">${t('add')}</button>${waBtn(orderText({ [key(p)]: sel.n }), t('orderWa'))}</div><div class="tiers"><h3>${t('tier')}</h3><ul>${T2.map(([q, d]) => `<li><span>${q}${q === SHOP.tiers[0][0] ? '+' : ''} ×</span><span>−${d * 100}%</span><span><b>${money(u * (1 - d))}</b> ${t('each')}</span></li>`).join('')}</ul></div><ul class="pi4">${['w1s', 'w2', 'w4'].map(k => `<li>${t(k)}</li>`).join('')}</ul>${note()}`;
+  const u = unit(p);
+  return `<p class="price">${money(u)}</p><p>${tx(p.d)}</p>${p.sizes ? `<fieldset class="sz"><legend>${w(p.pick || 'size')}</legend>${p.sizes.map((s, i) => `<label><input type="radio" name="size" value="${i}" ${i === sel.size ? 'checked' : ''}><span>${sz(s[0])}</span></label>`).join('')}</fieldset>` : ''}<div class="act">${step(sel.n, 'sel')}<button class="btn" data-a="addsel" data-id="${p.id}">${t('add')}</button>${waBtn(orderText({ [key(p)]: sel.n }), t('orderWa'))}</div>${O ? `<a class="deal" href="#shop"><b>${O.cut * 100}%</b><span><strong>${o('of1')}</strong> ${o('of2')}<em>${o('ofp', { h: money(half(u)), u: money(u) })}</em></span></a>` : ''}<ul class="pi4">${['w1s', 'w2', 'w4'].map(k => `<li>${t(k)}</li>`).join('')}</ul>${note()}`;
 }
 function detail(p) {
   sel = { id: p.id, size: 0, n: 1 };
@@ -181,10 +184,10 @@ function detail(p) {
 }
 const redraw = el => { const b = el.closest('[data-box]'); if (b) b.innerHTML = buyBox(byId(b.dataset.box)); };
 
-const lines = c => Object.entries(c).map(([k, n]) => { const [id, s] = k.split('|'), p = byId(id); if (!p || (p.sizes && !p.sizes[+s])) return null; const u = p.sizes ? p.sizes[+s][1] : p.price; return { k, n, p, size: p.sizes ? sz(p.sizes[+s][0]) : '', raw: p.sizes ? p.sizes[+s][0] : '', u, sum: u * n * (1 - off(n)), full: u * n }; }).filter(Boolean);
+const lines = c => Object.entries(c).map(([k, n]) => { const [id, s] = k.split('|'), p = byId(id); if (!p || (p.sizes && !p.sizes[+s])) return null; const u = p.sizes ? p.sizes[+s][1] : p.price; return { k, n, p, size: p.sizes ? sz(p.sizes[+s][0]) : '', raw: p.sizes ? p.sizes[+s][0] : '', u, full: u * n }; }).filter(Boolean);
 function orderText(c) {
-  const l = lines(c), tot = l.reduce((a, x) => a + x.sum, 0);
-  return [t('hello'), ...l.map(x => `• ${x.n} × ${x.p.name}${x.raw ? ', ' + x.raw : ''}: ${money(x.sum, 'EUR')}`), `${t('total')}: ${money(tot, 'EUR')}`, S.name && `${tx(T.name)}: ${S.name}`, S.room && `${t('room').replace(/ \(.*/, '')}: ${S.room}`].filter(Boolean).join('\n');
+  const l = lines(c), full = l.reduce((a, x) => a + x.full, 0), hit = won(full), tot = hit ? half(full) : full;
+  return [t('hello'), ...l.map(x => `• ${x.n} × ${x.p.name}${x.raw ? ', ' + x.raw : ''}: ${money(hit ? half(x.full) : x.full, 'EUR')}`), hit && `${w('ofs')}: −${O.cut * 100}%`, `${t('total')}: ${money(tot, 'EUR')}`, S.name && `${tx(T.name)}: ${S.name}`, S.room && `${t('room').replace(/ \(.*/, '')}: ${S.room}`].filter(Boolean).join('\n');
 }
 function counts() {
   const n = Object.values(S.cart).reduce((a, b) => a + b, 0), m = { cart: n, wish: S.wish.length };
@@ -192,8 +195,8 @@ function counts() {
 }
 const dhead = s => `<div class="dh"><h2>${s}</h2><button class="ib" data-a="close" aria-label="${t('close')}">${icon(I.x)}</button></div>`;
 function drawCart() {
-  const l = lines(S.cart), full = l.reduce((a, x) => a + x.full, 0), sum = l.reduce((a, x) => a + x.sum, 0);
-  $('#cart').innerHTML = dhead(t('cart')) + (l.length ? l.map(x => `<div class="li"><a class="pic" href="#p-${x.p.id}">${visual(x.p)}</a><h3>${esc(x.p.name)}${x.size ? `, ${x.size}` : ''}</h3><b class="price">${money(x.sum)}</b><small>${money(x.u)} ${t('each')}${off(x.n) ? `, -${off(x.n) * 100}%` : ''}</small><span></span>${step(x.n, 'qty', `data-k="${x.k}"`)}<button class="x" data-a="rm" data-k="${x.k}">${t('remove')}</button></div>`).join('') + `<div class="sum"><dl>${full - sum > .001 ? `<dt>${t('sub')}</dt><dd>${money(full)}</dd><dt>${t('save')}</dt><dd>−${money(full - sum)}</dd>` : ''}<dt class="tt">${t('total')}</dt><dd class="tt" id="tot">${money(sum)}</dd></dl>${S.cur !== 'EUR' ? `<p>${t('approx')}</p>` : ''}<label>${t('name')}<input id="c-name" maxlength="60" autocomplete="given-name" value="${esc(S.name)}"></label><label>${t('room')}<input id="c-room" maxlength="12" autocomplete="off" inputmode="numeric" value="${esc(S.room)}"></label><span id="c-send">${waBtn(orderText(S.cart), t('send'))}</span><p>${t('payNote')}</p></div>` : `<div class="none w"><p>${t('empty')}</p><a class="btn" href="#shop">${t('browse')}</a></div>`);
+  const l = lines(S.cart), full = l.reduce((a, x) => a + x.full, 0), hit = won(full), sum = hit ? half(full) : full;
+  $('#cart').innerHTML = dhead(t('cart')) + (l.length ? l.map(x => `<div class="li"><a class="pic" href="#p-${x.p.id}">${visual(x.p)}</a><h3>${esc(x.p.name)}${x.size ? `, ${x.size}` : ''}</h3><b class="price">${hit ? `<del>${money(x.full)}</del>${money(half(x.full))}` : money(x.full)}</b><small>${money(x.u)} ${t('each')}</small><span></span>${step(x.n, 'qty', `data-k="${x.k}"`)}<button class="x" data-a="rm" data-k="${x.k}">${t('remove')}</button></div>`).join('') + `<div class="sum">${O ? `<div class="way${hit ? ' ok' : ''}"><progress max="${O.pay}" value="${Math.min(O.pay, half(full))}" aria-label="${w('ofs')}"></progress><p>${hit ? o('ofok') : o('ofgo', { z: money(O.pay / (1 - O.cut) - full) })}</p></div>` : ''}<dl>${full - sum > .001 ? `<dt>${t('sub')}</dt><dd>${money(full)}</dd><dt>${w('ofs')}</dt><dd>−${money(full - sum)}</dd>` : ''}<dt class="tt">${t('total')}</dt><dd class="tt" id="tot">${money(sum)}</dd></dl>${S.cur !== 'EUR' ? `<p>${t('approx')}</p>` : ''}<label>${t('name')}<input id="c-name" maxlength="60" autocomplete="given-name" value="${esc(S.name)}"></label><label>${t('room')}<input id="c-room" maxlength="12" autocomplete="off" inputmode="numeric" value="${esc(S.room)}"></label><span id="c-send">${waBtn(orderText(S.cart), t('send'))}</span><p>${t('payNote')}</p></div>` : `<div class="none w"><p>${t('empty')}</p><a class="btn" href="#shop">${t('browse')}</a></div>`);
 }
 function drawMenu() {
   $('#menu').innerHTML = dhead(t('menu')) + `<form class="find" role="search">${icon(I.find)}<input id="q-menu" maxlength="60" type="search" autocomplete="off" value="${esc(S.q)}" placeholder="${t('search')}" aria-label="${t('search')}"></form><nav>${[['match', w('help')], ...CATS.map(c => ['cat-' + c.id, tx(c.n)]), ['shop', t('all')], ['miswak', w('story')]].map(([h, n]) => `<a href="#${h}">${n}</a>`).join('')}</nav><nav>${['wishlist', 'ordering', 'about', 'contact'].map(k => `<a href="#${k}">${t(k === 'wishlist' ? 'wish' : k)}</a>`).join('')}</nav>`;

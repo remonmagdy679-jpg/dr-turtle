@@ -14,10 +14,11 @@ const photos = new Set(sold.flatMap(p => p.photos));
 const base = { SHOP: X.SHOP, LANGS: L, Q: X.Q, PAIR: X.PAIR, VIDEOS: X.VIDEOS, CATS: cats.map(k => ({ id: k.id, n: {} })),
   PRODUCTS: sold.map(({ d, k, h, long, ...p }) => ({ ...p, d: {}, k: {}, long: { en: { det: { area: long.en.det.area } } } })) };
 const points = '[' + X.POINTS.map(a => '[' + a.map(v => typeof v === 'function' || Object.prototype.toString.call(v) === '[object RegExp]' ? String(v) : JSON.stringify(v)).join(',') + ']').join(',') + ']';
+const eur = l => new Intl.NumberFormat(l === 'en' ? 'en-GB' : l, { style: 'currency', currency: 'EUR', minimumFractionDigits: 0 }).format(X.SHOP.offer?.pay || 0);
 const d = {}, x = {}, hero = {};
 L.forEach((l, i) => {
   d[l] = { W: pick(X.W, i), T: pick(X.T, i), KINDS: pick(X.KINDS, i), VT: pick(X.VT, i), MW: { [l]: X.MW[l] || X.MW.en }, C: Object.fromEntries(cats.map(k => [k.id, { n: { [i]: k.n[i] || k.n[0] } }])), P: Object.fromEntries(sold.map(p => [p.id, { d: { [i]: p.d[i] || p.d[0] }, k: { [i]: p.k[i] || p.k[0] } }])) };
   x[l] = Object.fromEntries(sold.map(p => [p.id, p.long[l] || p.long.en]));
-  hero[l] = { w: Object.fromEntries(['yes1', 'no1', 'say', 'help', 'jl'].map(k => [k, X.W[k][i] || X.W[k][0]])), c: Object.fromEntries(cats.map(k => [k.id, k.n[i] || k.n[0]])) };
+  hero[l] = { w: Object.fromEntries(['yes1', 'no1', 'say', 'help', 'jl', 'of1', 'of2'].map(k => [k, (X.W[k][i] || X.W[k][0]).replace('{m}', eur(l))])), c: Object.fromEntries(cats.map(k => [k.id, k.n[i] || k.n[0]])) };
 });
 console.log(JSON.stringify({ base, points, ptOf: X.ptOf, d, x, hero, photos: [...photos] }));
