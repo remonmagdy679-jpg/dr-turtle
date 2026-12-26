@@ -23,7 +23,7 @@ Object.freeze(SHOP); Object.freeze(SHOP.rates);
 try { load(JSON.parse(localStorage.getItem(KEY))); } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const li = () => Math.max(0, LANGS.indexOf(S.lang)), tx = a => a[li()] || a[0], t = k => tx(T[k]), w = (k, o = {}) => tx(W[k]).replace(/{(\w)}/g, (_, x) => o[x]);
-const CI = { face: 'eva-hyaluronic-day-gel', hair: 'vatika-argan', body: 'eva-lotion-peach', teeth: 'miswak-original', gifts: 'cleopatra-24k-gold' };
+const CI = { face: 'eva-hyaluronic-day-gel', hair: 'vatika-argan', body: 'eva-lotion-peach', sun: 'eva-after-sun', teeth: 'miswak-original', gifts: 'cleopatra-24k-gold' };
 const money = (v, c = S.cur) => new Intl.NumberFormat(S.lang === 'en' ? 'en-GB' : S.lang, { style: 'currency', currency: c, currencyDisplay: 'narrowSymbol', minimumFractionDigits: c === 'EGP' || Number.isInteger(+(v * SHOP.rates[c]).toFixed(2)) ? 0 : 2, maximumFractionDigits: c === 'EGP' ? 0 : 2 }).format(v * SHOP.rates[c]);
 const sz = s => KINDS[s] ? KINDS[s][li()] : /uk|ru/.test(S.lang) ? s.replace(/ g$/, ' г').replace(/ ml$/, ' мл') : s;
 const cat = id => CATS.find(c => c.id === id), off = n => (SHOP.tiers.find(([q]) => n >= q) || [0, 0])[1];

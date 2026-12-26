@@ -45,6 +45,11 @@ const W = {
  "bsens": ["Be gentle, my skin is sensitive", "Sanft sein, meine Haut ist empfindlich", "Essere delicato, ho la pelle sensibile", "Być łagodne, mam wrażliwą skórę", "Být šetrné, mám citlivou pokožku", "Zacht zijn, mijn huid is gevoelig", "Быть мягким, кожа чувствительная", "Бути м’яким, шкіра чутлива"],
  "bhands": ["Look after my hands", "Meine Hände pflegen", "Curare le mani", "Zadbać o dłonie", "Pečovat o ruce", "Mijn handen verzorgen", "Ухаживать за руками", "Доглядати за руками"],
  "bscent": ["Smell wonderful", "Wunderbar duften", "Profumare di buono", "Pięknie pachnieć", "Krásně vonět", "Heerlijk ruiken", "Чудесно пахнуть", "Чудово пахнути"],
+ "qs": ["Something for after the sun", "Etwas für nach der Sonne", "Qualcosa per il dopo sole", "Coś na skórę po słońcu", "Něco na dobu po slunci", "Iets voor na de zon", "Что-то после солнца", "Щось після сонця"],
+ "qs?": ["How does your skin feel?", "Wie fühlt sich deine Haut an?", "Come senti la pelle?", "Jak czuje się twoja skóra?", "Jaká je teď vaše pokožka?", "Hoe voelt je huid?", "Как чувствует себя кожа?", "Як почувається шкіра?"],
+ "shot": ["Warm and a little red", "Warm und etwas rot", "Calda e un po’ arrossata", "Ciepła i lekko czerwona", "Teplá a trochu červená", "Warm en een beetje rood", "Горячая и немного красная", "Гаряча й трохи червона"],
+ "sdry": ["Dry and tight", "Trocken, sie spannt", "Secca, tira", "Sucha i ściągnięta", "Suchá a napnutá", "Droog en trekkerig", "Сухая и стянутая", "Суха й стягнута"],
+ "sall": ["Fine. I want one for all of us", "Gut. Ich will eins für uns alle", "Bene. Ne vorrei uno per tutti", "Dobrze. Chcę jeden dla nas wszystkich", "Dobrá. Chci jeden pro všechny", "Prima. Ik wil er een voor ons allemaal", "Хорошо. Нужен один на всех", "Добре. Потрібен один на всіх"],
  "qt": ["A toothpaste with miswak", "Eine Zahnpasta mit Miswak", "Un dentifricio al miswak", "Pasta do zębów z miswakiem", "Zubní pasta s miswakem", "Een tandpasta met miswak", "Зубная паста с мисваком", "Зубна паста з місваком"],
  "qt?": ["Which taste do you like?", "Welchen Geschmack magst du?", "Che gusto preferisci?", "Jaki smak lubisz?", "Jakou chuť máte rádi?", "Welke smaak vind je lekker?", "Какой вкус вам нравится?", "Який смак вам подобається?"],
  "therbal": ["Mild and herbal", "Mild und krautig", "Delicato, di erbe", "Łagodny, ziołowy", "Jemná bylinková", "Mild en kruidig", "Мягкий травяной", "М’який трав’яний"],
@@ -96,6 +101,12 @@ const W = {
  "c38": ["want a small gift with a long history", "ein kleines Geschenk mit langer Geschichte willst", "vuoi un piccolo regalo con una lunga storia", "chcesz małego prezentu z długą historią", "chcete malý dárek s dlouhou historií", "een klein cadeau met een lange geschiedenis wilt", "нужен маленький подарок с долгой историей", "потрібен маленький подарунок з довгою історією"],
  "c39": ["want a box with five gold ampoules", "eine Box mit fünf Goldampullen willst", "vuoi una scatola con cinque fiale oro", "chcesz pudełka z pięcioma złotymi ampułkami", "chcete krabičku s pěti zlatými ampulemi", "een doos met vijf gouden ampullen wilt", "нравится коробка с пятью золотыми ампулами", "подобається коробка з п’ятьма золотими ампулами"],
  "c40": ["want a cream that suits most skin types", "eine Creme willst, die zu den meisten Hauttypen passt", "vuoi una crema adatta a quasi tutti i tipi di pelle", "chcesz kremu do większości typów skóry", "chcete krém pro většinu typů pleti", "een crème wilt die bij de meeste huidtypen past", "нужен крем для большинства типов кожи", "потрібен крем для більшості типів шкіри"],
+ "c41": ["want something light to spray on after a shower", "nach dem Duschen etwas Leichtes zum Sprühen willst", "vuoi qualcosa di leggero da spruzzare dopo la doccia", "chcesz czegoś lekkiego do spryskania po prysznicu", "chcete něco lehkého, čím se po sprše nastříkáte", "iets lichts wilt om na het douchen op te sprayen", "хотите лёгкий спрей после душа", "хочете легкий спрей після душу"],
+ "c42": ["want something cool on warm skin", "etwas Kühles auf warmer Haut willst", "vuoi qualcosa di fresco sulla pelle calda", "chcesz czegoś chłodnego na rozgrzaną skórę", "chcete něco chladivého na rozpálenou pokožku", "iets koels op een warme huid wilt", "хотите прохлады на разгорячённой коже", "хочете прохолоди на розігрітій шкірі"],
+ "c43": ["want something creamy for dry, tight skin", "etwas Cremiges für trockene, spannende Haut willst", "vuoi qualcosa di cremoso per la pelle secca che tira", "chcesz czegoś kremowego na suchą, ściągniętą skórę", "chcete něco krémového na suchou, napnutou pokožku", "iets romigs voor een droge, trekkerige huid wilt", "нужно что-то кремовое для сухой, стянутой кожи", "потрібне щось кремове для сухої, стягнутої шкіри"],
+ "c44": ["want a small tube for the beach bag", "eine kleine Tube für die Strandtasche willst", "vuoi un tubetto per la borsa da spiaggia", "chcesz małej tubki do torby plażowej", "chcete malou tubu do plážové tašky", "een kleine tube voor in de strandtas wilt", "нужен небольшой тюбик в пляжную сумку", "потрібен невеликий тюбик у пляжну сумку"],
+ "c45": ["want a big bottle with a pump", "eine große Flasche mit Pumpe willst", "vuoi un flacone grande con erogatore", "chcesz dużej butelki z pompką", "chcete velkou lahev s pumpičkou", "een grote fles met pomp wilt", "нужен большой флакон с дозатором", "потрібен великий флакон з дозатором"],
+ "c46": ["want an aloe gel that is also good after shaving", "ein Aloe-Gel willst, das auch nach der Rasur passt", "vuoi un gel all’aloe che va bene anche dopo il rasoio", "chcesz żelu aloesowego, także po goleniu", "chcete gel s aloe, který se hodí i po holení", "een aloëgel wilt die ook na het scheren kan", "нужен гель с алоэ, который подходит и после бритья", "потрібен гель з алое, який пасує й після гоління"],
  "w1": ["Soap-free, made for dry skin.", "Ohne Seife, für trockene Haut.", "Senza sapone, per pelle secca.", "Bez mydła, do suchej skóry.", "Bez mýdla, pro suchou pleť.", "Zonder zeep, voor droge huid.", "Без мыла, для сухой кожи.", "Без мила, для сухої шкіри."],
  "w2": ["Takes away shine after washing.", "Nimmt nach dem Waschen den Glanz.", "Toglie la lucidità dopo il lavaggio.", "Zdejmuje błysk po myciu.", "Po umytí zbaví lesku.", "Haalt na het wassen de glans weg.", "Убирает блеск после умывания.", "Прибирає блиск після вмивання."],
  "w3": ["A light layer of moisture for the day.", "Leichte Feuchtigkeit für den Tag.", "Idratazione leggera per il giorno.", "Lekkie nawilżenie na dzień.", "Lehká hydratace na den.", "Lichte hydratatie voor overdag.", "Лёгкое увлажнение на день.", "Легке зволоження на день."],
@@ -107,6 +118,9 @@ const W = {
  "w9": ["Without silicone, for dry hair.", "Ohne Silikone, für trockenes Haar.", "Senza siliconi, per capelli secchi.", "Bez silikonów, do suchych włosów.", "Bez silikonů, pro suché vlasy.", "Zonder siliconen, voor droog haar.", "Без силиконов, для сухих волос.", "Без силіконів, для сухого волосся."],
  "w11": ["A shower cream made for dry skin.", "Eine Duschcreme für trockene Haut.", "Una crema doccia per pelle secca.", "Krem pod prysznic do suchej skóry.", "Sprchový krém pro suchou pokožku.", "Een douchecrème voor droge huid.", "Крем для душа для сухой кожи.", "Крем для душу для сухої шкіри."],
  "w14": ["A cream deodorant with an oriental scent.", "Eine Deocreme mit orientalischem Duft.", "Un deodorante in crema dal profumo orientale.", "Dezodorant w kremie o orientalnym zapachu.", "Krémový deodorant s orientální vůní.", "Een deodorantcrème met oosterse geur.", "Крем-дезодорант с восточным ароматом.", "Крем-дезодорант зі східним ароматом."],
+ "w15": ["The scented lotion to wear underneath.", "Die duftende Lotion für darunter.", "La lozione profumata da mettere sotto.", "Pachnący balsam pod spód.", "Voňavé tělové mléko jako základ.", "De geurende lotion voor eronder.", "Ароматный лосьон, который наносят первым.", "Ароматний лосьйон, який наносять першим."],
+ "w16": ["A light body spray from an Egyptian brand.", "Ein leichtes Körperspray einer ägyptischen Marke.", "Uno spray corpo leggero di una marca egiziana.", "Lekka mgiełka do ciała egipskiej marki.", "Lehký tělový sprej egyptské značky.", "Een lichte bodyspray van een Egyptisch merk.", "Лёгкий спрей для тела египетской марки.", "Легкий спрей для тіла єгипетської марки."],
+ "w17": ["The lotion for the days after.", "Die Lotion für die Tage danach.", "La lozione per i giorni dopo.", "Balsam na kolejne dni.", "Mléko na další dny.", "De lotion voor de dagen erna.", "Лосьон на следующие дни.", "Лосьйон на наступні дні."],
  "b1": ["Is it worth the price?", "Ist es seinen Preis wert?", "Vale il prezzo?", "Czy warto tyle zapłacić?", "Stojí to za tu cenu?", "Is het die prijs waard?", "Стоит ли он своих денег?", "Чи вартий він своєї ціни?"],
  "b1a": ["You pay for the product, and for having it today without a taxi ride. If a smaller size is enough for you, take the smaller one.", "Du zahlst für das Produkt und dafür, dass du es heute ohne Taxifahrt bekommst. Wenn dir die kleine Größe reicht, nimm die kleine.", "Paghi il prodotto e il fatto di averlo oggi, senza taxi. Se ti basta il formato piccolo, prendi quello.", "Płacisz za produkt i za to, że masz go dziś, bez taksówki. Jeśli wystarczy ci mniejszy rozmiar, weź mniejszy.", "Platíte za produkt a za to, že ho máte dnes a bez taxíku. Pokud vám stačí menší balení, vezměte si menší.", "Je betaalt voor het product en voor het gemak: vandaag nog, zonder taxi. Is een kleinere maat genoeg, neem dan die.", "Вы платите за продукт и за то, что он у вас сегодня, без поездки на такси. Если хватит маленького объёма, берите маленький.", "Ви платите за продукт і за те, що він у вас сьогодні, без поїздки на таксі. Якщо вистачить меншого об’єму, беріть менший."],
  "b2": ["Can’t I get it cheaper at home?", "Bekomme ich das zu Hause nicht billiger?", "A casa non lo trovo a meno?", "Czy w domu nie kupię tego taniej?", "Neseženu to doma levněji?", "Is het thuis niet goedkoper?", "А дома не дешевле?", "А вдома не дешевше?"],
@@ -130,7 +144,7 @@ const W = {
  "laugh": ["Fine lines from laughing", "Fältchen vom Lachen", "Piccole rughe da sorriso", "Drobne zmarszczki od śmiechu", "Jemné vrásky od smíchu", "Fijne lachlijntjes", "Мелкие морщинки от смеха", "Дрібні зморшки від сміху"],
  "smile": ["Coffee, tea and your smile", "Kaffee, Tee und dein Lächeln", "Caffè, tè e il tuo sorriso", "Kawa, herbata i twój uśmiech", "Káva, čaj a váš úsměv", "Koffie, thee en je glimlach", "Кофе, чай и ваша улыбка", "Кава, чай і ваша усмішка"],
  "neck": ["The neck is easy to forget", "Den Hals vergisst man leicht", "Il collo si dimentica sempre", "O szyi łatwo zapomnieć", "Na krk se snadno zapomíná", "De hals vergeet je snel", "О шее легко забыть", "Про шию легко забути"],
- "scent": ["A scent to take home", "Ein Duft für zu Hause", "Un profumo da portare a casa", "Zapach, który zabierzesz do domu", "Vůně, kterou si odvezete domů", "Een geur voor thuis", "Аромат, который увезёте домой", "Аромат, який заберете додому"],
+ "aroma": ["A scent to take home", "Ein Duft für zu Hause", "Un profumo da portare a casa", "Zapach, który zabierzesz do domu", "Vůně, kterou si odvezete domů", "Een geur voor thuis", "Аромат, который увезёте домой", "Аромат, який заберете додому"],
  "hands": ["Dry hands from sun and sea", "Trockene Hände von Sonne und Meer", "Mani secche per sole e mare", "Suche dłonie od słońca i morza", "Suché ruce od slunce a moře", "Droge handen van zon en zee", "Сухие руки после солнца и моря", "Сухі руки після сонця й моря"],
  "salt": ["Salt in your hair", "Salz im Haar", "Sale nei capelli", "Sól we włosach", "Sůl ve vlasech", "Zout in je haar", "Соль в волосах", "Сіль у волоссі"],
  "sunny": ["Sun on your shoulders", "Sonne auf den Schultern", "Sole sulle spalle", "Słońce na ramionach", "Slunce na ramenou", "Zon op je schouders", "Солнце на плечах", "Сонце на плечах"],
@@ -144,7 +158,7 @@ const W = {
  "v3p": ["If a smaller size does the job, we tell you to take the smaller one.", "Wenn die kleinere Größe reicht, sagen wir dir das.", "Se il formato più piccolo va bene, te lo diciamo noi.", "Jeśli mniejszy rozmiar wystarczy, powiemy ci o tym.", "Když stačí menší balení, řekneme vám to.", "Als een kleinere maat genoeg is, zeggen we dat.", "Если хватит меньшего объёма, мы так и скажем.", "Якщо вистачить меншого об’єму, ми так і скажемо."],
  "heroP": ["Two questions, two suggestions. No rush, you’re on holiday.", "Zwei Fragen, zwei Vorschläge. Kein Stress, du hast Urlaub.", "Due domande, due proposte. Con calma, sei in vacanza.", "Dwa pytania, dwie propozycje. Bez pośpiechu, masz wakacje.", "Dvě otázky, dva tipy. V klidu, máte dovolenou.", "Twee vragen, twee tips. Rustig aan, je hebt vakantie.", "Два вопроса, два совета. Не спешите, вы в отпуске.", "Два запитання, дві поради. Без поспіху, ви у відпустці."]
 };
-const Q = {"face": ["qf", "qf?", ["dry", "oily", "dull", "lines", "easy"]], "hair": ["qh", "qh?", ["frizz", "weak", "fine", "curly", "noshine"]], "body": ["qb", "qb?", ["bdry", "bsens", "bhands", "bscent"]], "teeth": ["qt", "qt?", ["therbal", "tmint", "tspice", "tstain"]], "gifts": ["qg", "qg?", ["gscent", "gsea", "ggold"]]};
+const Q = {"face": ["qf", "qf?", ["dry", "oily", "dull", "lines", "easy"]], "hair": ["qh", "qh?", ["frizz", "weak", "fine", "curly", "noshine"]], "body": ["qb", "qb?", ["bdry", "bsens", "bhands", "bscent"]], "sun": ["qs", "qs?", ["shot", "sdry", "sall"]], "teeth": ["qt", "qt?", ["therbal", "tmint", "tspice", "tstain"]], "gifts": ["qg", "qg?", ["gscent", "gsea", "ggold"]]};
 const PAIR = {
  "face-dry": [["eva-hyaluronic-day-gel", "c1"], ["cleopatra-hyaluronic", "c2"], ["eva-glycerin-wash", "w1"]],
  "face-oily": [["eva-niacinamide-serum", "c3"], ["orgakera-red-sea-mask", "c4"], ["eva-acne-toner", "w2"]],
@@ -156,15 +170,18 @@ const PAIR = {
  "hair-fine": [["vatika-shampoo-coconut", "c15"], ["cleo-amp-garlic", "c16"], ["vatika-garlic", "w8"]],
  "hair-curly": [["vatika-curls-cream", "c17"], ["vatika-curls-activator", "c18"], ["eva-conditioner-berries", "w9"]],
  "hair-noshine": [["eva-shampoo-marshmallow", "c15"], ["vatika-olive", "c19"], ["vatika-conditioner-olive", "w6"]],
+ "sun-shot": [["cleopa-aloe-gel", "c42"], ["eva-after-sun", "c44"], ["cleopa-aloe-lotion", "w17"]],
+ "sun-sdry": [["cleopa-aloe-lotion", "c43"], ["eva-after-sun", "c44"]],
+ "sun-sall": [["cleopa-after-sun", "c45"], ["biosoft-aloe", "c46"]],
  "body-bdry": [["eva-glycerin", "c20"], ["eva-lotion-peach", "c21"], ["eva-shower-peach", "w11"]],
  "body-bsens": [["eva-lotion-vanilla", "c22"], ["eva-shower-vanilla", "c23"]],
  "body-bhands": [["eva-collagen-hand", "c24"], ["eva-glycerin", "c25"]],
- "body-bscent": [["makhmaria-queen", "c26"], ["eva-body-lotion-passion", "c27"], ["elmalky-deodorant", "w14"]],
+ "body-bscent": [["makhmaria-queen", "c26"], ["mood-splash", "c41"], ["eva-body-lotion-passion", "w15"]],
  "teeth-therbal": [["miswak-original", "c28"], ["miswak-cleopatra", "c29"]],
  "teeth-tmint": [["miswak-mint", "c30"], ["miswak-cleopatra-mint", "c29"]],
  "teeth-tspice": [["miswak-clove", "c31"], ["miswak-black-seed", "c32"]],
  "teeth-tstain": [["miswak-white-pro", "c33"], ["miswak-gold", "c34"]],
- "gifts-gscent": [["makhmaria-queen", "c35"], ["elmalky-deodorant", "c36"]],
+ "gifts-gscent": [["makhmaria-queen", "c35"], ["elmalky-deodorant", "c36"], ["mood-splash", "w16"]],
  "gifts-gsea": [["orgakera-red-sea-mask", "c37"], ["miswak-cleopatra", "c38"]],
  "gifts-ggold": [["cleo-amp-gold", "c39"], ["queen-collagen", "c40"]]
 };
@@ -175,11 +192,11 @@ const POINTS = [
   ['salt', 58.6, 50, 29, 62, p => p.cats.includes('hair') && !/shampoo|conditioner/.test(p.id)],
   ['clean', 69.5, 19, 53, 34, /^eva-.*(acne|(honey|glycerin|hyaluronic|vitamin-c)-wash)|orgakera-.*-mask/],
   ['laugh', 74.4, 35.5, 63, 50, /24k|retinol|amp-gold|amp-marine|collagen-(anti|fine|deep|serum|cream|ampoules)|cleopatra-collagen/],
-  ['tight', 66, 37, 41, 53, /hyaluronic-day|cleopatra-hyaluronic|amp-(hyal|vit)|niacinamide|soft-aloe|yogurt|red-sea-cream|queen-collagen/],
+  ['tight', 66, 37, 41, 53, /hyaluronic-day|cleopatra-hyaluronic|amp-(hyal|vit)|niacinamide|eva-soft-aloe|yogurt|red-sea-cream|queen-collagen/],
   ['smile', 72.2, 41.5, 57, 60.5, /^miswak/],
   ['neck', 69.3, 52.5, 52.5, 69.5, p => p.long.en.det.area === 'Face and neck'],
-  ['sunny', 79.2, 48.5, 74, 65, /lotion|soft-aloe|yogurt|eva-(honey|glycerin)$/],
-  ['scent', 63.2, 55, 38, 73.5, /makhmaria|deodorant|shower|passion/],
+  ['sunny', 79.2, 48.5, 74, 65, /^cleopa-|after-sun|biosoft|lotion|soft-aloe|yogurt|eva-(honey|glycerin)$/],
+  ['aroma', 63.2, 55, 38, 73.5, /mood|makhmaria|deodorant|shower|passion/],
   ['hands', 74.5, 84, 85, 75, /hand|eva-(honey|glycerin)$|nail/]
 ];
 const ptOf = k => { const x = POINTS.find(a => a[0] === k), f = x[5]; return PRODUCTS.filter(p => typeof f === 'function' ? f(p) : f.test(p.id)); };
