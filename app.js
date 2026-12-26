@@ -68,7 +68,7 @@ function fit(p) {
   const [k, r] = x, me = r[0][0] === p.id ? 0 : 1, o = byId(r[1 - me][0]);
   return `<section class="fit"><div><h2>${w('right')}</h2><p class="y"><b>${w('yes')}</b> ${w(r[me][1])}.</p></div><a class="alt" href="#p-${o.id}"><span class="pic">${visual(o)}</span><span><b>${w('other')}</b> ${w(r[1 - me][1])}.<em>${esc(o.name)}, ${price(o)}</em></span></a><a class="btn" href="#match-${k}">${w('cmp')}</a></section>`;
 }
-const before = p => `<section class="bf"><h2>${w('gtk')}</h2>${['b1', 'b2', 'b3', 'b4'].slice(0, p.cats[0] === 'teeth' ? 3 : 4).map(k => `<details><summary>${w(k)}</summary><p>${w(k + 'a')}</p></details>`).join('')}</section>`;
+const before = p => `<section class="bf"><h2>${w('gtk')}</h2>${['b1', 'b2', 'b3', 'b4'].slice(0, p.cats[0] === 'teeth' ? 3 : 4).map(k => `<details><summary>${w(k)}</summary><p>${o(k === 'b2' && /^(vatika|miswak-(original|gold|mint|clove|white))/.test(p.id) ? 'b2v' : k + 'a')}</p></details>`).join('')}</section>`;
 
 let startCat = 'face';
 /* The longer line decides the size, so the sentence fills its side in every language */
