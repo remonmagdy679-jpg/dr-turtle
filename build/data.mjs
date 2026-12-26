@@ -19,6 +19,6 @@ const d = {}, x = {}, hero = {};
 L.forEach((l, i) => {
   d[l] = { W: pick(X.W, i), T: pick(X.T, i), KINDS: pick(X.KINDS, i), VT: pick(X.VT, i), MW: { [l]: X.MW[l] || X.MW.en }, C: Object.fromEntries(cats.map(k => [k.id, { n: { [i]: k.n[i] || k.n[0] } }])), P: Object.fromEntries(sold.map(p => [p.id, { d: { [i]: p.d[i] || p.d[0] }, k: { [i]: p.k[i] || p.k[0] } }])) };
   x[l] = Object.fromEntries(sold.map(p => [p.id, p.long[l] || p.long.en]));
-  hero[l] = { w: Object.fromEntries(['yes1', 'no1', 'say', 'help', 'jl', 'of1', 'of2'].map(k => [k, (X.W[k][i] || X.W[k][0]).replace('{m}', eur(l))])), c: Object.fromEntries(cats.map(k => [k.id, k.n[i] || k.n[0]])) };
+  hero[l] = { w: Object.fromEntries(['yes1', 'no1', 'say', 'help', 'jl', 'of1', 'of2', 'oft'].map(k => [k, (X.W[k][i] || X.W[k][0]).replace('{m}', eur(l))])), c: Object.fromEntries(cats.map(k => [k.id, k.n[i] || k.n[0]])) };
 });
 console.log(JSON.stringify({ base, points, ptOf: X.ptOf, d, x, hero, photos: [...photos] }));
