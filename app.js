@@ -44,7 +44,9 @@ const price = p => p.pick ? money(p.price) : p.sizes ? `${money(Math.min(...p.si
 const step = (n, a, d = '') => `<div class="step"><button type="button" data-a="${a}" data-v="-1" ${d} aria-label="${t('less')}">−</button><output>${n}</output><button type="button" data-a="${a}" data-v="1" ${d} aria-label="${t('more')}">+</button></div>`;
 const take = (p, k = 'add') => p.sizes ? `<a class="btn" href="#p-${p.id}">${w(p.pick || 'size')}</a>` : `<button class="btn" data-a="take" data-id="${p.id}">${k === 'add' ? t('add') : w(k)}</button>`;
 const heart = p => `<button class="ib heart" data-a="wish" data-id="${p.id}" aria-pressed="${S.wish.includes(p.id)}" aria-label="${t('wish')}: ${esc(p.name)}">${icon(I.heart)}</button>`;
-const card = p => `<article class="card"><a class="pic" href="#p-${p.id}" tabindex="-1" aria-hidden="true">${visual(p)}</a>${heart(p)}<h3><a href="#p-${p.id}">${esc(p.name)}</a></h3><p class="price">${price(p)}${O && (!p.sizes || p.pick) ? `<small>${o('ofc', { h: money(half(p.price)) })}</small>` : ''}</p>${take(p)}</article>`;
+/* Offer price first, full price struck beside it, and always the condition right under it. */
+const cheapOf = p => { const v = p.pick || !p.sizes ? [half(p.price)] : p.sizes.map(s => half(s[1])), a = Math.min(...v), b = Math.max(...v); return a === b ? money(a) : `${money(a)} – ${money(b)}`; };
+const card = p => `<article class="card"><a class="pic" href="#p-${p.id}" tabindex="-1" aria-hidden="true">${visual(p)}</a>${heart(p)}<h3><a href="#p-${p.id}">${esc(p.name)}</a></h3><p class="price">${O ? `<b class="now">${cheapOf(p)}</b> <del>${price(p)}</del><small>${o('ofw')}</small>` : price(p)}</p>${take(p)}</article>`;
 const rail = list => `<div class="rail" tabindex="0">${list.map(card).join('')}</div>`;
 const note = () => SHOP.sample ? `<p class="note">${w('sample')}</p>` : '';
 const waBtn = (text, label, cls = '') => `<a class="btn wa ${cls}" target="_blank" rel="noopener" href="${wa(text)}">${waIcon}${label}</a>`;
@@ -176,7 +178,7 @@ let sel = { id: '', size: 0, n: 1 };
 const unit = p => p.sizes ? p.sizes[sel.size][1] : p.price, key = p => p.id + (p.sizes ? '|' + sel.size : '');
 function buyBox(p) {
   const u = unit(p);
-  return `<p class="price">${money(u)}</p><p>${tx(p.d)}</p>${p.sizes ? `<fieldset class="sz"><legend>${w(p.pick || 'size')}</legend>${p.sizes.map((s, i) => `<label><input type="radio" name="size" value="${i}" ${i === sel.size ? 'checked' : ''}><span>${sz(s[0])}</span></label>`).join('')}</fieldset>` : ''}<div class="act">${step(sel.n, 'sel')}<button class="btn" data-a="addsel" data-id="${p.id}">${t('add')}</button>${waBtn(orderText({ [key(p)]: sel.n }), t('orderWa'))}</div>${O ? `<a class="deal" href="#shop"><b>${O.cut * 100}%</b><span><strong>${o('of1')}</strong> ${o('of2')}<em>${o('ofp', { h: money(half(u)), u: money(u) })}</em></span></a>` : ''}<ul class="pi4">${[t('w1s'), w('np'), w('bb')].map(x => `<li>${x}</li>`).join('')}</ul>${note()}`;
+  return `<p class="price">${O ? `<b class="now">${money(half(u))}</b> <del>${money(u)}</del><small>${o('ofw')}. ${w('ofx', { u: money(u) })}</small>` : money(u)}</p><p>${tx(p.d)}</p>${p.sizes ? `<fieldset class="sz"><legend>${w(p.pick || 'size')}</legend>${p.sizes.map((s, i) => `<label><input type="radio" name="size" value="${i}" ${i === sel.size ? 'checked' : ''}><span>${sz(s[0])}</span></label>`).join('')}</fieldset>` : ''}<div class="act">${step(sel.n, 'sel')}<button class="btn" data-a="addsel" data-id="${p.id}">${t('add')}</button>${waBtn(orderText({ [key(p)]: sel.n }), t('orderWa'))}</div>${O ? `<a class="deal" href="#shop"><b>${O.cut * 100}%</b><span><strong>${o('of1')}</strong> ${o('of2')}<em>${o('ofp', { h: money(half(u)), u: money(u) })}</em></span></a>` : ''}<ul class="pi4">${[t('w1s'), w('np'), w('bb')].map(x => `<li>${x}</li>`).join('')}</ul>${note()}`;
 }
 function detail(p) {
   sel = { id: p.id, size: 0, n: 1 };
@@ -242,7 +244,7 @@ function chrome() {
   $('#burger').setAttribute('aria-label', t('menu')); $('#find').setAttribute('aria-label', t('search'));
   $('#top').innerHTML = [...CATS.map(c => ['cat-' + c.id, tx(c.n)]), ['shop', t('all')], ['miswak', w('story')]].map(([h, n]) => `<a href="#${h}">${n}</a>`).join('');
   $('#fab').href = wa(t('helloQ') + ' '); $('#fab').setAttribute('aria-label', t('ask'));
-  $('#foot').innerHTML = `<div class="fa"><h2>${t('ctaT')}</h2>${waBtn(t('helloQ') + ' ', t('ask'))}</div><nav aria-label="${t('menu')}">${['home', 'shop', 'ordering', 'about', 'contact'].map(k => `<a href="#${k}">${t(k)}</a>`).join('')}</nav><div class="fb"><select id="cur" aria-label="€ $ E£">${[['EUR', '€ EUR'], ['USD', '$ USD'], ['EGP', 'E£ EGP']].map(([k, n]) => `<option value="${k}" ${k === S.cur ? 'selected' : ''}>${n}</option>`).join('')}</select><p>${t('where')}</p><p>© ${new Date().getFullYear()} Dr. Corner</p></div>`;
+  $('#foot').innerHTML = `<div class="fa"><h2>${t('ctaT')}</h2>${waBtn(t('helloQ') + ' ', t('ask'))}</div><nav aria-label="${t('menu')}">${['home', 'shop', 'ordering', 'about', 'contact'].map(k => `<a href="#${k}">${t(k)}</a>`).join('')}</nav><div class="fb"><select id="cur" aria-label="€ $ E£">${[['EUR', '€ EUR'], ['USD', '$ USD'], ['EGP', 'E£ EGP']].map(([k, n]) => `<option value="${k}" ${k === S.cur ? 'selected' : ''}>${n}</option>`).join('')}</select><p>${t('where')}</p><p>© ${new Date().getFullYear()} Mr. Corner</p></div>`;
 }
 let waited = 0;
 function route(first) {
@@ -250,10 +252,10 @@ function route(first) {
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
   const [h, film] = location.hash.slice(1).split('~'), m = h.match(/^(p|cat|match|for)-(.+)$/), isHome = !h || h === 'home' || (!m && !Object.hasOwn(V, h));
   document.body.classList.toggle('at-home', isHome); $('#home').hidden = !isHome; $('#view').hidden = isHome;
-  if (isHome) { home(); document.title = 'Dr. Corner'; }
+  if (isHome) { home(); document.title = 'Mr. Corner'; }
   else {
     const [title, html, wide = '', head = ''] = m ? (m[1] === 'cat' ? V.shop(cat(m[2]) ? m[2] : '') : (m[1] === 'for' && !POINTS.some(a => a[0] === m[2]) ? V.shop() : V[m[1]](m[2]))) : V[h]();
-    $('#view').innerHTML = `${head}${html ? `<div class="page">${html}</div>` : ''}${wide}`; document.title = `${title} | Dr. Corner`;
+    $('#view').innerHTML = `${head}${html ? `<div class="page">${html}</div>` : ''}${wide}`; document.title = `${title} | Mr. Corner`;
   }
   const at = m && m[1] === 'p' && byId(m[2]) ? 'cat-' + byId(m[2]).cats[0] : h;
   document.querySelectorAll('#top a').forEach(a => { const on = a.getAttribute('href') === '#' + at; on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); if (on) $('#top').scrollLeft = a.offsetLeft - innerWidth / 2 + a.offsetWidth / 2; });
