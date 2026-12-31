@@ -213,12 +213,12 @@ function drawMenu() {
 const got = { en: 1 };
 /* Packed site: d-<language> holds the short texts, x-<language> the full product texts. Both only add to what is already here. */
 const fetched = {};
-function part(kind, done) {
-  const src = PACK[kind][S.lang]; if (fetched[src] === 2) return done();
-  if (fetched[src]) return fetched[src].push(done);
-  fetched[src] = [done];
+function part(kind, done, once) {
+  const src = once || PACK[kind][S.lang]; if (fetched[src] === 2) return done();
+  if (fetched[src] && !once) return fetched[src].push(done);
+  fetched[src] ||= [done];
   const s = document.createElement('script'), end = ok => { const w = fetched[src]; fetched[src] = ok ? 2 : 0; w.forEach(f => f()); };
-  s.src = src; s.onload = () => { if (kind === 'd') grow(BASE, PACK.data); else addLong(); end(1); }; s.onerror = () => { s.remove(); end(0); };
+  s.src = once ? src + '?r=' + Date.now() : src; s.onload = () => { if (kind === 'd') grow(BASE, PACK.data); else addLong(); end(1); }; s.onerror = () => { s.remove(); if (once) end(0); else setTimeout(() => part(kind, done, src), 1200); };
   document.head.append(s);
 }
 const ready = kind => !packed || fetched[PACK[kind][S.lang]] === 2;
