@@ -27,9 +27,9 @@ const CI = { face: 'eva-hyaluronic-day-gel', hair: 'vatika-argan', body: 'eva-lo
 const money = (v, c = S.cur) => new Intl.NumberFormat(S.lang === 'en' ? 'en-GB' : S.lang, { style: 'currency', currency: c, currencyDisplay: 'narrowSymbol', minimumFractionDigits: c === 'EGP' || Number.isInteger(+(v * SHOP.rates[c]).toFixed(2)) ? 0 : 2, maximumFractionDigits: c === 'EGP' ? 0 : 2 }).format(v * SHOP.rates[c]);
 const sz = s => KINDS[s] ? KINDS[s][li()] : /uk|ru/.test(S.lang) ? s.replace(/ g$/, ' г').replace(/ ml$/, ' мл') : s;
 const cat = id => CATS.find(c => c.id === id);
-/* The offer: every product at half price (15 becomes 7, or the product's own `deal` price) as soon as the full prices add up to twice SHOP.offer.pay (100 euro). */
-const O = SHOP.offer, half = (v, d) => d || Math.floor(v * (1 - O.cut) + .001), goal = O ? O.pay / (1 - O.cut) : 0, won = full => !!O && full >= goal - .001;
-const o = (k, x) => w(k, { ...(O && { m: money(O.pay), a: money(goal) }), ...x });
+/* The offer: the guest sees the half prices; once those add up to SHOP.offer.pay (50 euro) he pays them, below that the full prices. */
+const O = SHOP.offer, half = (v, d) => d || Math.floor(v * (1 - O.cut) + .001);
+const o = (k, x) => w(k, { ...(O && { m: money(O.pay) }), ...x });
 const icon = d => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const I = { heart: '<path d="M12 20S4 15 4 9a4.300 4.300 0 0 1 8-2 4.300 4.300 0 0 1 8 2c0 6-8 11-8 11z"/>', cart: '<path d="M3 4h2l2.500 11h10l2-8H6"/><circle cx="9" cy="19.500" r="1.500"/><circle cx="16" cy="19.500" r="1.500"/>', x: '<path d="M5 5l14 14M19 5L5 19"/>', ask: '<path d="M4 5h16v11H9l-5 4z"/>', eye: '<path d="M2 12s4-6.500 10-6.500S22 12 22 12s-4 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="2.800"/>', pin: '<path d="M12 21s7-6.300 7-11.500a7 7 0 0 0-14 0C5 14.700 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>', sun: '<circle cx="12" cy="12" r="4.500"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M19 5l-1.700 1.700M6.700 17.300L5 19"/>', bag: '<path d="M5 8h14l1 13H4zM8.500 8V6.500a3.500 3.500 0 0 1 7 0V8"/>', shop: '<path d="M4 10v10h16V10M3 10l2-6h14l2 6c0 3-4.500 3-4.500 0 0 3-4.500 3-4.500 0 0 3-4.500 3-4.500 0C7.500 13 3 13 3 10z"/>', home: '<path d="M4 11l8-7 8 7v9h-6v-6h-4v6H4z"/>', find: '<circle cx="11" cy="11" r="7"/><path d="M16.500 16.500L21 21"/>', l: '<path d="M15 5l-7 7 7 7"/>', r: '<path d="M9 5l7 7-7 7"/>' };
 const byId = id => PRODUCTS.find(p => p.id === id);
@@ -187,16 +187,15 @@ function detail(p) {
 const redraw = el => { const b = el.closest('[data-box]'); if (b) b.innerHTML = buyBox(byId(b.dataset.box)); };
 
 const lines = c => Object.entries(c).map(([k, n]) => { const [id, s] = k.split('|'), p = byId(id); if (!p || (p.sizes && !p.sizes[+s])) return null; const u = p.sizes ? p.sizes[+s][1] : p.price; return { k, n, p, size: p.sizes ? sz(p.sizes[+s][0]) : '', raw: p.sizes ? p.sizes[+s][0] : '', u, full: u * n, cheap: O ? half(u, p.deal) * n : u * n }; }).filter(Boolean);
-/* Full and half-price totals. With the offer nobody pays less than SHOP.offer.pay: the missing euro go back onto the 15-euro kind of items (8 instead of 7), never above half. */
+/* Totals, and how far the cart is on its way to the offer: c = half prices so far, z = still missing */
 function sums(l) {
-  const add = k => l.reduce((a, x) => a + x[k], 0), full = add('full'), hit = won(full);
-  if (hit) for (const x of l) { const d = Math.min(Math.ceil(x.u * (1 - O.cut) - .001) * x.n - x.cheap, O.pay - add('cheap')); if (d > 0) x.cheap += d; }
-  const cheap = add('cheap'), step = !hit && O && O.first && full >= O.first.from - .001;
-  return { full, hit, cheap, step, tot: hit ? cheap : step ? Math.floor(full * (1 - O.first.cut) + .001) : full };
+  const add = k => l.reduce((a, x) => a + x[k], 0), full = add('full'), cheap = add('cheap'), hit = !!O && cheap >= O.pay - .001;
+  return { full, cheap, hit, tot: hit ? cheap : full };
 }
+const way = ({ cheap, hit }) => `<div class="way${hit ? ' ok' : ''}"><progress max="${O.pay}" value="${Math.min(O.pay, cheap)}" aria-label="${w('ofs')}"></progress><p>${hit ? w('ofok') : o('ofgo', { c: money(cheap), z: money(O.pay - cheap) })}</p></div>`;
 function orderText(c) {
-  const l = lines(c), { full, hit, step, tot } = sums(l);
-  return [t('hello'), ...l.map(x => `• ${x.n} × ${x.p.name}${x.raw ? ', ' + x.raw : ''}: ${money(hit ? x.cheap : x.full, 'EUR')}`), hit && `${w('ofs')}: −${money(full - tot, 'EUR')}`, step && `−${O.first.cut * 100}%: −${money(full - tot, 'EUR')}`, `${t('total')}: ${money(tot, 'EUR')}`, S.name && `${tx(T.name)}: ${S.name}`, S.room && `${t('room').replace(/ \(.*/, '')}: ${S.room}`].filter(Boolean).join('\n');
+  const l = lines(c), { full, hit, tot } = sums(l);
+  return [t('hello'), ...l.map(x => `• ${x.n} × ${x.p.name}${x.raw ? ', ' + x.raw : ''}: ${money(hit ? x.cheap : x.full, 'EUR')}`), hit && `${w('ofs')}: −${money(full - tot, 'EUR')}`, `${t('total')}: ${money(tot, 'EUR')}`, S.name && `${tx(T.name)}: ${S.name}`, S.room && `${t('room').replace(/ \(.*/, '')}: ${S.room}`].filter(Boolean).join('\n');
 }
 function counts() {
   const n = Object.values(S.cart).reduce((a, b) => a + b, 0), m = { cart: n, wish: S.wish.length };
@@ -204,8 +203,8 @@ function counts() {
 }
 const dhead = s => `<div class="dh"><h2>${s}</h2><button class="ib" data-a="close" aria-label="${t('close')}">${icon(I.x)}</button></div>`;
 function drawCart() {
-  const l = lines(S.cart), { full, cheap, hit, step: st, tot: sum } = sums(l), f = O && O.first;
-  $('#cart').innerHTML = dhead(t('cart')) + (l.length ? l.map(x => `<div class="li"><a class="pic" href="#p-${x.p.id}">${visual(x.p)}</a><h3>${esc(x.p.name)}${x.size ? `, ${x.size}` : ''}</h3><b class="price">${hit ? `<del>${money(x.full)}</del>${money(x.cheap)}` : money(x.full)}</b><small>${money(x.u)} ${t('each')}</small><span></span>${step(x.n, 'qty', `data-k="${x.k}"`)}<button class="x" data-a="rm" data-k="${x.k}">${t('remove')}</button></div>`).join('') + `<div class="sum">${O ? `<div class="way${hit ? ' ok' : ''}${f ? ' mid' : ''}"><progress max="${goal}" value="${Math.min(goal, full)}" aria-label="${w('ofs')}"></progress><p>${hit ? o('ofok') : f && !st ? o('ofh', { z: money(f.from - full), p: f.cut * 100 + '%' }) : o(st ? 'ofq' : 'ofgo', { p: f && f.cut * 100 + '%', z: money(goal - full), m: money(Math.max(O.pay, cheap + half(goal - full))) })}</p></div>` : ''}<dl>${full - sum > .001 ? `<dt>${t('sub')}</dt><dd>${money(full)}</dd><dt>${st ? `−${f.cut * 100}%` : w('ofs')}</dt><dd>−${money(full - sum)}</dd>` : ''}<dt class="tt">${t('total')}</dt><dd class="tt" id="tot">${money(sum)}</dd></dl>${S.cur !== 'EUR' ? `<p>${t('approx')}</p>` : ''}<label>${t('name')}<input id="c-name" maxlength="60" autocomplete="given-name" value="${esc(S.name)}"></label><label>${t('room')}<input id="c-room" maxlength="12" autocomplete="off" inputmode="numeric" value="${esc(S.room)}"></label><span id="c-send">${waBtn(orderText(S.cart), t('send'))}</span><p>${t('payNote')}</p></div>` : `<div class="none w"><p>${t('empty')}</p><a class="btn" href="#shop">${t('browse')}</a></div>`);
+  const l = lines(S.cart), s = sums(l), { full, hit, tot: sum } = s;
+  $('#cart').innerHTML = dhead(t('cart')) + (l.length ? l.map(x => `<div class="li"><a class="pic" href="#p-${x.p.id}">${visual(x.p)}</a><h3>${esc(x.p.name)}${x.size ? `, ${x.size}` : ''}</h3><b class="price">${hit ? `<del>${money(x.full)}</del>${money(x.cheap)}` : money(x.full)}</b><small>${money(x.u)} ${t('each')}${O && !hit ? `<br>${w('ofc', { h: money(x.cheap) })}` : ''}</small><span></span>${step(x.n, 'qty', `data-k="${x.k}"`)}<button class="x" data-a="rm" data-k="${x.k}">${t('remove')}</button></div>`).join('') + `<div class="sum">${O ? way(s) : ''}<dl>${full - sum > .001 ? `<dt>${t('sub')}</dt><dd>${money(full)}</dd><dt>${w('ofs')}</dt><dd>−${money(full - sum)}</dd>` : ''}<dt class="tt">${t('total')}</dt><dd class="tt" id="tot">${money(sum)}</dd></dl>${S.cur !== 'EUR' ? `<p>${t('approx')}</p>` : ''}<label>${t('name')}<input id="c-name" maxlength="60" autocomplete="given-name" value="${esc(S.name)}"></label><label>${t('room')}<input id="c-room" maxlength="12" autocomplete="off" inputmode="numeric" value="${esc(S.room)}"></label><span id="c-send">${waBtn(orderText(S.cart), t('send'))}</span><p>${t('payNote')}</p></div>` : `<div class="none w"><p>${t('empty')}</p><a class="btn" href="#shop">${t('browse')}</a></div>`);
 }
 function drawMenu() {
   $('#menu').innerHTML = dhead(t('menu')) + `<form class="find" role="search">${icon(I.find)}<input id="q-menu" maxlength="60" type="search" autocomplete="off" value="${esc(S.q)}" placeholder="${t('search')}" aria-label="${t('search')}"></form><nav>${[['match', w('help')], ...CATS.map(c => ['cat-' + c.id, tx(c.n)]), ['shop', t('all')], ['miswak', w('story')]].map(([h, n]) => `<a href="#${h}">${n}</a>`).join('')}</nav><nav>${['wishlist', 'ordering', 'about', 'contact'].map(k => `<a href="#${k}">${t(k === 'wishlist' ? 'wish' : k)}</a>`).join('')}</nav>`;
@@ -264,7 +263,7 @@ function route(first) {
   const f = film && document.querySelector('.vd'); if (f) return scrollTo(0, f.getBoundingClientRect().top + scrollY - 90);
   if (first !== true) { scrollTo(0, 0); $('#main').focus({ preventScroll: true }); }
 }
-let tm; const toast = s => { $('#toast').innerHTML = `${s}<button data-a="cart">${t('cart')}</button>`; $('#toast').hidden = false; clearTimeout(tm); tm = setTimeout(() => $('#toast').hidden = true, 3500); };
+let tm; const toast = s => { const r = sums(lines(S.cart)); $('#toast').innerHTML = `<div><strong>${O && !r.hit ? w(O.pay - r.cheap <= 10 ? 'ofa' : 'ofn') : s}</strong>${O ? way(r) : ''}</div><button data-a="cart">${t('cart')}</button>`; $('#toast').hidden = false; clearTimeout(tm); tm = setTimeout(() => $('#toast').hidden = true, 6000); };
 const put = (k, n) => { S.cart[k] = (S.cart[k] || 0) + n; save(); counts(); toast(t('added')); };
 const slideTo = (el, i) => el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
 const A = {
