@@ -27,8 +27,8 @@ const CI = { face: 'eva-hyaluronic-day-gel', hair: 'vatika-argan', body: 'eva-lo
 const money = (v, c = S.cur) => new Intl.NumberFormat(S.lang === 'en' ? 'en-GB' : S.lang, { style: 'currency', currency: c, currencyDisplay: 'narrowSymbol', minimumFractionDigits: c === 'EGP' || Number.isInteger(+(v * SHOP.rates[c]).toFixed(2)) ? 0 : 2, maximumFractionDigits: c === 'EGP' ? 0 : 2 }).format(v * SHOP.rates[c]);
 const sz = s => KINDS[s] ? KINDS[s][li()] : /uk|ru/.test(S.lang) ? s.replace(/ g$/, ' г').replace(/ ml$/, ' мл') : s;
 const cat = id => CATS.find(c => c.id === id);
-/* The offer: every product at half price (15 becomes 7) as soon as the full prices add up to twice SHOP.offer.pay (100 euro). */
-const O = SHOP.offer, half = v => Math.floor(v * (1 - O.cut) + .001), goal = O ? O.pay / (1 - O.cut) : 0, won = full => !!O && full >= goal - .001;
+/* The offer: every product at half price (15 becomes 7, or the product's own `deal` price) as soon as the full prices add up to twice SHOP.offer.pay (100 euro). */
+const O = SHOP.offer, half = (v, d) => d || Math.floor(v * (1 - O.cut) + .001), goal = O ? O.pay / (1 - O.cut) : 0, won = full => !!O && full >= goal - .001;
 const o = (k, x) => w(k, { ...(O && { m: money(O.pay), a: money(goal) }), ...x });
 const icon = d => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const I = { heart: '<path d="M12 20S4 15 4 9a4.300 4.300 0 0 1 8-2 4.300 4.300 0 0 1 8 2c0 6-8 11-8 11z"/>', cart: '<path d="M3 4h2l2.500 11h10l2-8H6"/><circle cx="9" cy="19.500" r="1.500"/><circle cx="16" cy="19.500" r="1.500"/>', x: '<path d="M5 5l14 14M19 5L5 19"/>', ask: '<path d="M4 5h16v11H9l-5 4z"/>', eye: '<path d="M2 12s4-6.500 10-6.500S22 12 22 12s-4 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="2.800"/>', pin: '<path d="M12 21s7-6.300 7-11.500a7 7 0 0 0-14 0C5 14.700 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>', sun: '<circle cx="12" cy="12" r="4.500"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M19 5l-1.700 1.700M6.700 17.300L5 19"/>', bag: '<path d="M5 8h14l1 13H4zM8.500 8V6.500a3.500 3.500 0 0 1 7 0V8"/>', shop: '<path d="M4 10v10h16V10M3 10l2-6h14l2 6c0 3-4.500 3-4.500 0 0 3-4.500 3-4.500 0 0 3-4.500 3-4.500 0C7.500 13 3 13 3 10z"/>', home: '<path d="M4 11l8-7 8 7v9h-6v-6h-4v6H4z"/>', find: '<circle cx="11" cy="11" r="7"/><path d="M16.500 16.500L21 21"/>', l: '<path d="M15 5l-7 7 7 7"/>', r: '<path d="M9 5l7 7-7 7"/>' };
@@ -45,7 +45,7 @@ const step = (n, a, d = '') => `<div class="step"><button type="button" data-a="
 const take = (p, k = 'add') => p.sizes ? `<a class="btn" href="#p-${p.id}">${w(p.pick || 'size')}</a>` : `<button class="btn" data-a="take" data-id="${p.id}">${k === 'add' ? t('add') : w(k)}</button>`;
 const heart = p => `<button class="ib heart" data-a="wish" data-id="${p.id}" aria-pressed="${S.wish.includes(p.id)}" aria-label="${t('wish')}: ${esc(p.name)}">${icon(I.heart)}</button>`;
 /* Offer price first, full price struck beside it, and always the condition right under it. */
-const cheapOf = p => { const v = p.pick || !p.sizes ? [half(p.price)] : p.sizes.map(s => half(s[1])), a = Math.min(...v), b = Math.max(...v); return a === b ? money(a) : `${money(a)} – ${money(b)}`; };
+const cheapOf = p => { const v = p.pick || !p.sizes ? [half(p.price, p.deal)] : p.sizes.map(s => half(s[1], p.deal)), a = Math.min(...v), b = Math.max(...v); return a === b ? money(a) : `${money(a)} – ${money(b)}`; };
 const card = p => `<article class="card"><a class="pic" href="#p-${p.id}" tabindex="-1" aria-hidden="true">${visual(p)}</a>${heart(p)}<h3><a href="#p-${p.id}">${esc(p.name)}</a></h3><p class="price">${O ? `<b class="now">${cheapOf(p)}</b> <del>${price(p)}</del><small>${o('ofw')}</small>` : price(p)}</p>${take(p)}</article>`;
 const rail = list => `<div class="rail" tabindex="0">${list.map(card).join('')}</div>`;
 const note = () => SHOP.sample ? `<p class="note">${w('sample')}</p>` : '';
@@ -178,7 +178,7 @@ let sel = { id: '', size: 0, n: 1 };
 const unit = p => p.sizes ? p.sizes[sel.size][1] : p.price, key = p => p.id + (p.sizes ? '|' + sel.size : '');
 function buyBox(p) {
   const u = unit(p);
-  return `<p class="price">${O ? `<b class="now">${money(half(u))}</b> <del>${money(u)}</del><small>${o('ofw')}. ${w('ofx', { u: money(u) })}</small>` : money(u)}</p><p>${tx(p.d)}</p>${p.sizes ? `<fieldset class="sz"><legend>${w(p.pick || 'size')}</legend>${p.sizes.map((s, i) => `<label><input type="radio" name="size" value="${i}" ${i === sel.size ? 'checked' : ''}><span>${sz(s[0])}</span></label>`).join('')}</fieldset>` : ''}<div class="act">${step(sel.n, 'sel')}<button class="btn" data-a="addsel" data-id="${p.id}">${t('add')}</button>${waBtn(orderText({ [key(p)]: sel.n }), t('orderWa'))}</div>${O ? `<a class="deal" href="#shop"><b>${O.cut * 100}%</b><span><strong>${o('of1')}</strong> ${o('of2')}<em>${o('ofp', { h: money(half(u)), u: money(u) })}</em></span></a>` : ''}<ul class="pi4">${[t('w1s'), w('np'), w('bb')].map(x => `<li>${x}</li>`).join('')}</ul>${note()}`;
+  return `<p class="price">${O ? `<b class="now">${money(half(u, p.deal))}</b> <del>${money(u)}</del><small>${o('ofw')}. ${w('ofx', { u: money(u) })}</small>` : money(u)}</p><p>${tx(p.d)}</p>${p.sizes ? `<fieldset class="sz"><legend>${w(p.pick || 'size')}</legend>${p.sizes.map((s, i) => `<label><input type="radio" name="size" value="${i}" ${i === sel.size ? 'checked' : ''}><span>${sz(s[0])}</span></label>`).join('')}</fieldset>` : ''}<div class="act">${step(sel.n, 'sel')}<button class="btn" data-a="addsel" data-id="${p.id}">${t('add')}</button>${waBtn(orderText({ [key(p)]: sel.n }), t('orderWa'))}</div>${O ? `<a class="deal" href="#shop"><b>${O.cut * 100}%</b><span><strong>${o('of1')}</strong> ${o('of2')}<em>${o('ofp', { h: money(half(u, p.deal)), u: money(u) })}</em></span></a>` : ''}<ul class="pi4">${[t('w1s'), w('np'), w('bb')].map(x => `<li>${x}</li>`).join('')}</ul>${note()}`;
 }
 function detail(p) {
   sel = { id: p.id, size: 0, n: 1 };
@@ -186,17 +186,17 @@ function detail(p) {
 }
 const redraw = el => { const b = el.closest('[data-box]'); if (b) b.innerHTML = buyBox(byId(b.dataset.box)); };
 
-const lines = c => Object.entries(c).map(([k, n]) => { const [id, s] = k.split('|'), p = byId(id); if (!p || (p.sizes && !p.sizes[+s])) return null; const u = p.sizes ? p.sizes[+s][1] : p.price; return { k, n, p, size: p.sizes ? sz(p.sizes[+s][0]) : '', raw: p.sizes ? p.sizes[+s][0] : '', u, full: u * n, cheap: O ? half(u) * n : u * n }; }).filter(Boolean);
-/* Full and half-price totals. With the offer nobody pays less than SHOP.offer.pay: the missing euro go back onto the 15-euro kind of items (8 instead of 7). */
+const lines = c => Object.entries(c).map(([k, n]) => { const [id, s] = k.split('|'), p = byId(id); if (!p || (p.sizes && !p.sizes[+s])) return null; const u = p.sizes ? p.sizes[+s][1] : p.price; return { k, n, p, size: p.sizes ? sz(p.sizes[+s][0]) : '', raw: p.sizes ? p.sizes[+s][0] : '', u, full: u * n, cheap: O ? half(u, p.deal) * n : u * n }; }).filter(Boolean);
+/* Full and half-price totals. With the offer nobody pays less than SHOP.offer.pay: the missing euro go back onto the 15-euro kind of items (8 instead of 7), never above half. */
 function sums(l) {
   const add = k => l.reduce((a, x) => a + x[k], 0), full = add('full'), hit = won(full);
-  if (hit) for (const x of l) { const d = Math.min(x.n, O.pay - add('cheap')); if (d > 0 && x.u * O.cut > half(x.u)) x.cheap += d; }
+  if (hit) for (const x of l) { const d = Math.min(Math.ceil(x.u * (1 - O.cut) - .001) * x.n - x.cheap, O.pay - add('cheap')); if (d > 0) x.cheap += d; }
   const cheap = add('cheap'), step = !hit && O && O.first && full >= O.first.from - .001;
   return { full, hit, cheap, step, tot: hit ? cheap : step ? Math.floor(full * (1 - O.first.cut) + .001) : full };
 }
 function orderText(c) {
   const l = lines(c), { full, hit, step, tot } = sums(l);
-  return [t('hello'), ...l.map(x => `• ${x.n} × ${x.p.name}${x.raw ? ', ' + x.raw : ''}: ${money(hit ? x.cheap : x.full, 'EUR')}`), hit && `${w('ofs')}: −${O.cut * 100}%`, step && `−${O.first.cut * 100}%: −${money(full - tot, 'EUR')}`, `${t('total')}: ${money(tot, 'EUR')}`, S.name && `${tx(T.name)}: ${S.name}`, S.room && `${t('room').replace(/ \(.*/, '')}: ${S.room}`].filter(Boolean).join('\n');
+  return [t('hello'), ...l.map(x => `• ${x.n} × ${x.p.name}${x.raw ? ', ' + x.raw : ''}: ${money(hit ? x.cheap : x.full, 'EUR')}`), hit && `${w('ofs')}: −${money(full - tot, 'EUR')}`, step && `−${O.first.cut * 100}%: −${money(full - tot, 'EUR')}`, `${t('total')}: ${money(tot, 'EUR')}`, S.name && `${tx(T.name)}: ${S.name}`, S.room && `${t('room').replace(/ \(.*/, '')}: ${S.room}`].filter(Boolean).join('\n');
 }
 function counts() {
   const n = Object.values(S.cart).reduce((a, b) => a + b, 0), m = { cart: n, wish: S.wish.length };

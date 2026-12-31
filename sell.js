@@ -206,7 +206,7 @@ const PAIR = {
 const POINTS = [
   ['pool', 64.8, 14, 50, 21, /^(vatika|eva)-(shampoo|conditioner)|gold-shampoo/],
   ['salt', 58.6, 50, 29, 62, p => p.cats.includes('hair') && !/shampoo|conditioner/.test(p.id)],
-  ['clean', 69.5, 19, 53, 34, /^eva-.*(acne|(honey|glycerin|hyaluronic|vitamin-c)-wash)|orgakera-.*-mask/],
+  ['clean', 69.5, 19, 53, 34, /^eva-.*(acne|(honey|glycerin|hyaluronic|vitamin-c)-wash)|orgakera-.*-mask|^bobana/],
   ['laugh', 74.4, 35.5, 63, 50, /24k|retinol|amp-gold|amp-marine|collagen-(anti|fine|deep|serum|cream|ampoules)|cleopatra-collagen/],
   ['tight', 66, 37, 41, 53, /hyaluronic-day|cleopatra-hyaluronic|amp-(hyal|vit)|niacinamide|eva-soft-aloe|yogurt|red-sea-cream|queen-collagen/],
   ['smile', 72.2, 41.5, 57, 60.5, /^miswak/],
