@@ -1,6 +1,6 @@
 /* Reads the shop's source files and hands build.py one object: the light catalogue, and per language the short and the long texts. */
 import fs from 'node:fs'; import vm from 'node:vm';
-const L = 'en de it pl cs nl ru uk'.split(' '), c = vm.createContext({});
+const L = 'en de it pl cs nl ru uk sv'.split(' '), c = vm.createContext({});
 const read = f => fs.readFileSync(f, 'utf8');
 const X = vm.runInContext(['data.js', 'sell.js', 'lang.js', ...L.slice(1).map(l => `t-${l}.js`)].map(read).join('\n') + ';({SHOP,CATS,PRODUCTS,VIDEOS,W,Q,PAIR,POINTS,KINDS,TR,T,MW,VT,ptOf:String(ptOf)})', c);
 const sold = X.PRODUCTS.filter(p => p.long), cats = X.CATS.filter(k => sold.some(p => p.cats.includes(k.id)));

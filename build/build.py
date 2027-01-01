@@ -12,7 +12,7 @@ from fontTools.merge import Merger
 import logging; logging.disable(logging.WARNING)
 
 R = Path(__file__).resolve().parent.parent; D = R / 'dist'; B = R / 'build'; CACHE = B / '.cache'; CACHE.mkdir(exist_ok=True)
-LANGS = 'en de it pl cs nl ru uk'.split()
+LANGS = 'en de it pl cs nl ru uk sv'.split()
 sha = lambda b: hashlib.sha256(b).hexdigest()[:8]
 if D.exists(): shutil.rmtree(D)
 for d in ('a', 'i', 'f', 'img'): (D / d).mkdir(parents=True)
@@ -63,7 +63,7 @@ shutil.copy(R / 'img/you.webp', D / 'img/you.webp')
 
 # ---- fonts: same design, only the letters and weights the shop uses
 allchars = {ord(c) for f in ('index.html', 'app.js', 'data.js', 'sell.js', 'lang.js', *[f't-{l}.js' for l in LANGS[1:]]) for c in (R / f).read_text()}
-KEEP = {'latin': set(range(0x20, 0x7f)) | {ord(c) for c in 'ÄÖÜäöüßÀÁÂÇÈÉÊËÌÍÎÏÑÒÓÔÙÚÛÝàáâãåçèéêëìíîïñòóôõøùúûýæœŒ\u00a0¡¿«»©®°±²³·×÷½¼€£‐‑–—‘’“”„‚…•™−'},
+KEEP = {'latin': set(range(0x20, 0x7f)) | {ord(c) for c in 'ÄÖÜäöüßÀÁÂÅÇÈÉÊËÌÍÎÏÑÒÓÔÙÚÛÝàáâãåçèéêëìíîïñòóôõøùúûýæœŒ\u00a0¡¿«»©®°±²³·×÷½¼€£‐‑–—‘’“”„‚…•™−'},
         'latin-ext': {ord(c) for c in 'ĄĆĘŁŃŚŹŻąćęłńśźżČĎĚŇŘŠŤŮŽčďěňřšťůž'},
         'cyrillic': set(range(0x410, 0x450)) | {ord(c) for c in 'ЁёЄєІіЇїҐґ\u0301№'}}
 css = (R / 'style.css').read_text()
@@ -91,7 +91,7 @@ print('letters without a font file (shown in Arial):', ''.join(sorted(miss)) or 
 # the language names in the picker have a tiny file of their own, so English guests do not download Russian letters
 pick = []
 for n in ('latin', 'latin-ext', 'cyrillic'):
-    u = {ord(c) for c in 'EnglishDeutschItalianoPolskiČeštinaNederlandsУкраїнськаРусский'} & KEEP[n]
+    u = {ord(c) for c in 'EnglishDeutschItalianoPolskiČeštinaNederlandsУкраїнськаРусскийSvenska'} & KEEP[n]
     f = cut(n, u, {'slnt': 0, 'wght': 550, 'FLAR': 0, 'VOLM': 0}); f.flavor = None; p = CACHE / f'pick-{n}.ttf'
     for t in ('GSUB', 'GPOS', 'GDEF', 'STAT', 'avar', 'MVAR', 'HVAR'):
         if t in f: del f[t]
