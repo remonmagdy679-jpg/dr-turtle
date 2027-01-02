@@ -87,3 +87,11 @@ dialog{border:0;padding:0;color:var(--ink);background:#fff;max-width:none;max-he
 .pg .p1{width:35%}.pg .p2{width:85%}.pg .p3{width:100%}.rel{position:relative}.mt12{margin-top:12px}.mt20{margin-top:20px}h1.mb22,p.mb22{margin-bottom:22px}h2.mb12{margin-bottom:12px}#promise{margin-top:40px}
 
 .tabs:empty{min-height:70vh}
+/* the page that explains the site, and its door on the home page */
+.idb{display:flex;flex-wrap:wrap;gap:20px 48px;align-items:center;justify-content:space-between}.idb h2{font-size:clamp(24px,2.400vw,34px)}.idb p{margin-top:8px;max-width:40em}
+.ide{max-width:980px;margin:auto;padding-top:clamp(22px,3vw,40px)}.ide>h2{margin:64px 0 26px}.lgs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:34px}.lgs button{border:1px solid var(--mid);background:#fff;border-radius:var(--r);min-height:44px;padding:0 13px;font-weight:500}.lgs [aria-current]{background:var(--ink);border-color:var(--ink);color:#fff}
+.ide h1{font-size:clamp(36px,5.200vw,66px);max-width:14em}.go2{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:26px}.go2 p{color:var(--mid);font-weight:500}.go2 .lk{margin:0}
+.pain{background:var(--g);border-radius:var(--r);padding:clamp(24px,4vw,46px);margin-top:56px}.pain p{font-size:19px;margin-top:14px;max-width:36em}
+.ste{display:grid;gap:40px}.ste svg{width:100%;max-width:300px;margin:0 0 16px -14px}.ste h3,.val h3{font-size:22px}.ste p,.val p{margin-top:4px;max-width:32em}.val{display:grid;gap:28px}
+.deal2{background:var(--sun);border-radius:var(--r) 60px var(--r) var(--r);padding:clamp(24px,4vw,46px);margin:64px 0 44px}.deal2 p{font-size:19px;margin-top:10px}.fin{margin:64px 0 20px}
+@media(min-width:760px){.ste{grid-template-columns:repeat(3,1fr);gap:32px}.ste svg{margin-left:0}.val{grid-template-columns:1fr 1fr;gap:34px 48px}}

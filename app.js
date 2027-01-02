@@ -84,6 +84,7 @@ function home() {
   document.querySelectorAll('[data-w]').forEach(e => e.textContent = o(e.dataset.w)); $('#deal').hidden = !O;
   document.querySelectorAll('[data-c]').forEach(e => e.textContent = tx(cat(e.dataset.c).n));
   fitHead(); drawPts();
+  $('#sec-idea').innerHTML = `<div><h2>${w('i_bt')}</h2><p>${w('i_bp')}</p></div><a class="btn line" href="#idea">${w('i_idn')}</a>`;
   $('#sec-story').innerHTML = `<div class="st"><h2>${w('storyT')}</h2><p>${w('storyP')}</p></div><ul class="vow">${[1, 2, 3].map(i => `<li><h3>${w('v' + i)}</h3><p>${w(`v${i}p`)}</p></li>`).join('')}</ul>`;
   $('#sec-ask').innerHTML = `<div><h2>${w('h')}</h2><p>${w('heroP')}</p></div><div>${askList(Object.keys(Q).map(k => [`#match-${k}`, w(Q[k][0]), cimg(k)]))}<a class="lk" href="#shop">${w('look')}</a></div>`;
   $('#sec-start').innerHTML = `<div class="hd"><h2>${w('start')}</h2><div class="tb" id="tb">${CATS.map(c => `<button data-a="start" data-v="${c.id}">${tx(c.n)}</button>`).join('')}</div></div><div id="row"></div>${note()}<p class="mt20"><a class="btn line" href="#shop">${t('viewAll')}</a></p>`; startRow();
@@ -169,6 +170,24 @@ const V = {
     const m = MW[S.lang] || MW.en, list = PRODUCTS.filter(p => p.id.startsWith('miswak'));
     return [m.t, `${crumb(m.t)}<img class="art" ${pic(TREE[0], '100vw')} alt=""><h1>${m.t}</h1><p class="lead">${m.lead}</p><h2 class="mh">${m.st}</h2><ol class="tl">${m.s.map(([a, b]) => `<li><h3>${a}</h3><p>${b}</p></li>`).join('')}</ol><h2 class="mh">${m.bt}</h2><ul class="mb">${m.b.map(([a, b]) => `<li><h3>${a}</h3><p>${b}</p></li>`).join('')}</ul><p class="src">${m.src}</p>${video('miswak')}<section class="more"><h2>${m.rt}</h2>${rail(list)}</section>`];
   },
+  idea() {
+    const card = '<rect x="0" y="0" width="34" height="42" rx="3" fill="#F6F3EF"/><path d="M11 30V16h3v-5h6v5h3v14z" fill="#E8C68C"/><rect x="8" y="34" width="18" height="4" rx="2" fill="#FFC02E"/>',
+      phone = x => `<rect x="62" y="6" width="116" height="168" rx="15" fill="#34190B"/><rect x="69" y="15" width="102" height="150" rx="8" fill="#fff"/>${x}`,
+      art = [
+        phone([[78, 24], [126, 24], [78, 72], [126, 72], [78, 120]].map(([x, y]) => `<g transform="translate(${x} ${y})">${card}</g>`).join('') + '<circle cx="146" cy="142" r="21" fill="#34190B" fill-opacity=".14"/><circle cx="146" cy="142" r="11" fill="#FFC02E"/>'),
+        phone('<path d="M78 28h72a6 6 0 0 1 6 6v64a6 6 0 0 1-6 6H92l-14 12z" fill="#DDF7E5"/><g fill="#34190B"><rect x="88" y="42" width="50" height="6" rx="3"/><rect x="88" y="57" width="58" height="6" rx="3"/><rect x="88" y="72" width="38" height="6" rx="3"/></g><path d="M134 88l5 5 10-11" fill="none" stroke="#25D366" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>') + '<circle cx="166" cy="140" r="25" fill="#25D366"/><path d="M154 140l25-11-9 25-5-10z" fill="#fff"/>',
+        '<rect x="14" y="132" width="212" height="14" rx="3" fill="#34190B"/><rect x="26" y="146" width="188" height="30" fill="#E8C68C"/><path d="M78 62h84l7 70H71z" fill="#FFC02E"/><path d="M102 74V52a18 18 0 0 1 36 0v22" fill="none" stroke="#34190B" stroke-width="5" stroke-linecap="round"/><path d="M113 86h14v11h11v14h-11v11h-14v-11h-11V97h11z" fill="#34190B"/>'
+      ].map(x => `<svg viewBox="0 0 240 180" aria-hidden="true">${x}</svg>`),
+      two = (n, k) => Array.from({ length: n }, (_, i) => [w(`i_${k}${i + 1}`), w(`i_${k}${i + 1}p`)]), go = `<a class="btn" href="#shop">${w('i_go')}</a>`;
+    return [w('i_idn'), `<div class="ide"><div class="lgs" role="group" aria-label="${esc(w('i_lng'))}">${[...$('#lang').options].map(x => `<button data-a="lang" data-v="${x.value}" lang="${x.value}"${x.value === S.lang ? ' aria-current="true"' : ''}>${x.text}</button>`).join('')}</div>
+      <h1>${w('i_h')}</h1><p class="lead">${w('i_p')}</p><div class="go2">${go}<p>${w('i_free')}</p></div>
+      <section class="pain"><h2>${w('i_pt')}</h2><p>${w('i_pp')}</p></section>
+      <h2>${w('i_st')}</h2><ol class="ste">${two(3, 's').map(([a, b], i) => `<li>${art[i]}<h3>${i + 1}. ${a}</h3><p>${b}</p></li>`).join('')}</ol>
+      <h2>${w('i_vt')}</h2><ul class="val">${two(4, 'v').map(([a, b]) => `<li><h3>${a}</h3><p>${b}</p></li>`).join('')}</ul>
+      ${O ? `<section class="deal2"><h2>${o('of2')}</h2><p>${w('i_op')}</p></section>` : ''}
+      <div class="q3">${[['i_f1', 'i_f1a'], ['i_f2', 'i_f2a']].map(([a, b]) => `<details><summary>${w(a)}</summary><p>${w(b)}</p></details>`).join('')}<details><summary>${w('i_f3')}</summary><p>${t('w3p')}</p></details></div>
+      <section class="fin"><h2>${w('i_end')}</h2><div class="go2">${go}<a class="lk" href="#match">${w('help')}</a></div></section></div>`];
+  },
   wishlist() { const l = PRODUCTS.filter(p => S.wish.includes(p.id)); return [t('wish'), `${crumb(t('wish'))}<h1 class="mb22">${t('wish')}</h1>${l.length ? `<div class="grid">${l.map(card).join('')}</div>` : `<div class="none"><p>${t('wishEmpty')}</p><a class="btn" href="#shop">${t('browse')}</a></div>`}`]; },
   about() { return [t('about'), `${crumb(t('about'))}<h1>${t('about')}</h1><p class="lead">${t('aboutP')}</p><ul class="mb" id="promise">${[1, 2, 3, 4].map(i => `<li><h3>${t('w' + i)}</h3><p>${t('w' + i + 'p')}</p></li>`).join('')}</ul>`]; },
   ordering() { return [t('ordering'), `${crumb(t('ordering'))}<h1>${t('ordering')}</h1><ol class="steps">${[1, 2, 3].map(i => `<li><h3>${t('o' + i)}</h3><p>${t('o' + i + 'p')}</p></li>`).join('')}</ol><div class="q3"><h2 class="mb12">${t('q')}</h2>${[1, 2, 3].map(i => `<details ${i === 1 ? 'open' : ''}><summary>${t('q' + i)}</summary><p>${t('a' + i)}</p></details>`).join('')}</div>`]; },
@@ -207,7 +226,7 @@ function drawCart() {
   $('#cart').innerHTML = dhead(t('cart')) + (l.length ? l.map(x => `<div class="li"><a class="pic" href="#p-${x.p.id}">${visual(x.p)}</a><h3>${esc(x.p.name)}${x.size ? `, ${x.size}` : ''}</h3><b class="price">${hit ? `<del>${money(x.full)}</del>${money(x.cheap)}` : money(x.full)}</b><small>${money(x.u)} ${t('each')}${O && !hit ? `<br>${w('ofc', { h: money(x.cheap) })}` : ''}</small><span></span>${step(x.n, 'qty', `data-k="${x.k}"`)}<button class="x" data-a="rm" data-k="${x.k}">${t('remove')}</button></div>`).join('') + `<div class="sum">${O ? way(s) : ''}<dl>${full - sum > .001 ? `<dt>${t('sub')}</dt><dd>${money(full)}</dd><dt>${w('ofs')}</dt><dd>−${money(full - sum)}</dd>` : ''}<dt class="tt">${t('total')}</dt><dd class="tt" id="tot">${money(sum)}</dd></dl>${S.cur !== 'EUR' ? `<p>${t('approx')}</p>` : ''}<label>${t('name')}<input id="c-name" maxlength="60" autocomplete="given-name" value="${esc(S.name)}"></label><label>${t('room')}<input id="c-room" maxlength="12" autocomplete="off" inputmode="numeric" value="${esc(S.room)}"></label><span id="c-send">${waBtn(orderText(S.cart), t('send'))}</span><p>${t('payNote')}</p></div>` : `<div class="none w"><p>${t('empty')}</p><a class="btn" href="#shop">${t('browse')}</a></div>`);
 }
 function drawMenu() {
-  $('#menu').innerHTML = dhead(t('menu')) + `<form class="find" role="search">${icon(I.find)}<input id="q-menu" maxlength="60" type="search" autocomplete="off" value="${esc(S.q)}" placeholder="${t('search')}" aria-label="${t('search')}"></form><nav>${[['match', w('help')], ...CATS.map(c => ['cat-' + c.id, tx(c.n)]), ['shop', t('all')], ['miswak', w('story')]].map(([h, n]) => `<a href="#${h}">${n}</a>`).join('')}</nav><nav>${['wishlist', 'ordering', 'about', 'contact'].map(k => `<a href="#${k}">${t(k === 'wishlist' ? 'wish' : k)}</a>`).join('')}</nav>`;
+  $('#menu').innerHTML = dhead(t('menu')) + `<form class="find" role="search">${icon(I.find)}<input id="q-menu" maxlength="60" type="search" autocomplete="off" value="${esc(S.q)}" placeholder="${t('search')}" aria-label="${t('search')}"></form><nav>${[['idea', w('i_idn')], ['match', w('help')], ...CATS.map(c => ['cat-' + c.id, tx(c.n)]), ['shop', t('all')], ['miswak', w('story')]].map(([h, n]) => `<a href="#${h}">${n}</a>`).join('')}</nav><nav>${['wishlist', 'ordering', 'about', 'contact'].map(k => `<a href="#${k}">${t(k === 'wishlist' ? 'wish' : k)}</a>`).join('')}</nav>`;
 }
 /* Full product texts live in t-<language>.js and load when that language is picked */
 const got = { en: 1 };
@@ -243,7 +262,7 @@ function chrome() {
   $('#burger').setAttribute('aria-label', t('menu')); $('#find').setAttribute('aria-label', t('search'));
   $('#top').innerHTML = [...CATS.map(c => ['cat-' + c.id, tx(c.n)]), ['shop', t('all')], ['miswak', w('story')]].map(([h, n]) => `<a href="#${h}">${n}</a>`).join('');
   $('#fab').href = wa(t('helloQ') + ' '); $('#fab').setAttribute('aria-label', t('ask'));
-  $('#foot').innerHTML = `<div class="fa"><h2>${t('ctaT')}</h2>${waBtn(t('helloQ') + ' ', t('ask'))}</div><nav aria-label="${t('menu')}">${['home', 'shop', 'ordering', 'about', 'contact'].map(k => `<a href="#${k}">${t(k)}</a>`).join('')}</nav><div class="fb"><select id="cur" aria-label="€ $ E£">${[['EUR', '€ EUR'], ['USD', '$ USD'], ['EGP', 'E£ EGP']].map(([k, n]) => `<option value="${k}" ${k === S.cur ? 'selected' : ''}>${n}</option>`).join('')}</select><p>${t('where')}</p><p>© ${new Date().getFullYear()} Mr. Corner</p></div>`;
+  $('#foot').innerHTML = `<div class="fa"><h2>${t('ctaT')}</h2>${waBtn(t('helloQ') + ' ', t('ask'))}</div><nav aria-label="${t('menu')}">${['home', 'shop', 'idea', 'ordering', 'about', 'contact'].map(k => `<a href="#${k}">${k === 'idea' ? w('i_idn') : t(k)}</a>`).join('')}</nav><div class="fb"><select id="cur" aria-label="€ $ E£">${[['EUR', '€ EUR'], ['USD', '$ USD'], ['EGP', 'E£ EGP']].map(([k, n]) => `<option value="${k}" ${k === S.cur ? 'selected' : ''}>${n}</option>`).join('')}</select><p>${t('where')}</p><p>© ${new Date().getFullYear()} Mr. Corner</p></div>`;
 }
 let waited = 0;
 function route(first) {
@@ -270,6 +289,7 @@ const A = {
   take(b) { put(b.dataset.id, 1); },
   play(b) { const x = b.closest('.vb'), f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${x.dataset.y}?autoplay=1&playsinline=1&rel=0&cc_load_policy=1&hl=${S.lang}&cc_lang_pref=${S.lang}`; f.title = 'YouTube'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; x.replaceChildren(f); },
   start(b) { startCat = b.dataset.v; startRow(); },
+  lang(b) { const s = $('#lang'); s.value = b.dataset.v; s.dispatchEvent(new Event('change', { bubbles: true })); },
   menu(b) { drawMenu(); $('#menu').showModal(); if (b.dataset.v) $('#q-menu').focus(); }, cart() { $('#toast').hidden = true; drawCart(); $('#cart').showModal(); }, close(b) { b.closest('dialog').close(); },
   sel(b) { sel.n = Math.min(20, Math.max(1, sel.n + +b.dataset.v)); redraw(b); },
   addsel(b) { put(key(byId(b.dataset.id)), sel.n); },
